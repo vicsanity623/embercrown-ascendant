@@ -17,4 +17,4 @@ Stored in your browser. Use Hero, Save, Export to back up or move to another dev
 Edit `CONFIG` at the top of `js/game.js`.
 
 ## Not in this version
-Runes, equipment sets, prestige tiers, world boss, collection book, mileage shop, Firebase sync.
+Prestige tiers, collection book, mileage shop, Firebase sync.
