@@ -28,7 +28,7 @@ svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 #modal{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:14px;background:#05071199;backdrop-filter:blur(4px)}#modal[hidden]{display:none}#modal>div{width:100%;max-width:460px;max-height:90vh;overflow:auto;animation:pop .25s ease-out}
 canvas,textarea{width:100%}textarea{height:100px}
 #toast{position:fixed;top:40%;left:0;right:0;text-align:center;font-size:24px;color:var(--gold);text-shadow:0 2px 6px #000,0 0 12px #000;pointer-events:none;z-index:9}
-.quests{width:min(78%,290px);margin:8px 0}.quests button{display:flex;justify-content:space-between;width:100%;gap:6px;margin:4px 0;padding:6px 8px;min-height:36px;font-size:12px;text-align:left;background:#0b1024cc}.quests button:disabled{opacity:.85;filter:none}
+.quests{position:absolute;top:8px;left:8px;width:min(72%,270px);margin:0;z-index:5}.quests button{display:flex;justify-content:space-between;width:100%;gap:6px;margin:4px 0;padding:6px 8px;min-height:36px;font-size:12px;text-align:left;background:#0b1024cc}.quests button:disabled{opacity:.85;filter:none}
 .quests button.ok{border-color:#8dff6a;animation:green .8s infinite alternate}
 .scene{position:relative;margin:0 -8px 24px}.scene>svg{display:block;width:100%;height:auto;stroke:none}
 .spot{position:absolute;transform:translate(-50%,-50%);background:#0b1024dd;white-space:nowrap}
