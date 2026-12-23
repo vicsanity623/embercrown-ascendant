@@ -34,9 +34,6 @@ window.startFire=function(wrap,pal,intensity=1,cyclePal=null){
    const mat=new THREE.ShaderMaterial({vertexShader:VERT,fragmentShader:FRAG,uniforms:uni,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide});
    const m=new THREE.Mesh(new THREE.PlaneGeometry(L[3],L[4]),mat);
    m.position.set(L[0],L[1]+L[4]/2-1.6,L[2]);scene.add(m)});
-  const glow=new THREE.Mesh(new THREE.PlaneGeometry(16,7),
-   new THREE.MeshBasicMaterial({color:pal[0],transparent:true,opacity:.16,blending:THREE.AdditiveBlending,depthWrite:false}));
-  glow.rotation.x=-Math.PI/2;glow.position.y=-1.62;scene.add(glow);
   const N=Math.round(140+intensity*380),pos=new Float32Array(N*3),seed=new Float32Array(N);
   for(let i=0;i<N;i++){pos[i*3]=(Math.random()-.5)*11;pos[i*3+1]=Math.random()*5-1.6;pos[i*3+2]=(Math.random()-.5)*5;seed[i]=Math.random()*10}
   const geo=new THREE.BufferGeometry();
