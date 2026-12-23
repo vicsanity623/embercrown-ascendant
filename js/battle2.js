@@ -53,7 +53,50 @@ function drawMon(c,kind,x,y,s,t,atk,hurt,boss){
  if(hurt){c.fillStyle='rgba(255,255,255,.45)';c.beginPath();c.arc(0,-38,42,0,7);c.fill()}
  c.restore();
 }
-const MON=['wisp','slime','skeleton','golem','dragon'];
+
+const RIM=['#ff7a9a','#ffd94a','#7ae0c8','#8fe3ff','#c9a8ff'];
+function shard(c,x,y,sz,rot,i){c.save();c.translate(x,y);c.rotate(rot);
+ const cg=c.createLinearGradient(-sz,0,sz,0);cg.addColorStop(0,'#14142a');cg.addColorStop(.5,'#3a3a5e');cg.addColorStop(1,'#0c0c1c');
+ c.fillStyle=cg;c.beginPath();c.moveTo(0,-sz*1.7);c.lineTo(sz*.6,0);c.lineTo(0,sz*1.7);c.lineTo(-sz*.6,0);c.closePath();c.fill();
+ c.strokeStyle=RIM[i%5];c.lineWidth=1.7;c.stroke();c.restore()}
+function core(c,x,y,r,t){const gr=c.createRadialGradient(x,y,2,x,y,r*3.4);
+ gr.addColorStop(0,'#fff');gr.addColorStop(.35,'rgba(220,220,255,.8)');gr.addColorStop(1,'rgba(120,120,255,0)');
+ c.fillStyle=gr;c.beginPath();c.arc(x,y,r*3.4,0,7);c.fill();
+ c.fillStyle='#fff';c.beginPath();c.arc(x,y,r+Math.sin(t/300)*1.4,0,7);c.fill();
+ c.fillStyle='#14142a';c.beginPath();c.arc(x,y,r*.45,0,7);c.fill()}
+function drawPrism(c,kind,x,y,s,t,atk,hurt){
+ c.save();c.translate(x+(atk>0?-Math.sin((1-atk)*Math.PI)*30:0),y);c.scale(s,s);
+ c.fillStyle='rgba(0,0,0,.4)';c.beginPath();c.ellipse(0,66,64,11,0,0,7);c.fill();
+ const cy=-46;
+ if(kind==='boss'){core(c,0,cy,16,t);
+  for(let i=0;i<34;i++){const a=t/1400+i/34*6.28,r=88+Math.sin(t/600+i)*20;
+   shard(c,Math.cos(a)*r,cy+Math.sin(a)*r*.8,12+((i*29)%18),a+t/900,i)}}
+ else if(kind==='shardling'){const bob=Math.sin(t/500)*10;
+  shard(c,0,cy+bob,28,Math.sin(t/700)*.3,2);core(c,0,cy+bob,8,t);
+  for(let i=0;i<4;i++){const a=t/900+i/4*6.28;shard(c,Math.cos(a)*56,cy+bob+Math.sin(a)*44,8,a,i)}}
+ else if(kind==='twin'){for(let q=0;q<2;q++){const a=t/1100+q*Math.PI;
+   const px=Math.cos(a)*52,py=cy+Math.sin(a)*34;core(c,px,py,10,t);
+   for(let i=0;i<10;i++){const b=t/1300+i/10*6.28,r=40+Math.sin(t/500+i)*8;
+    shard(c,px+Math.cos(b)*r,py+Math.sin(b)*r*.8,8+((i*17)%9),b,i+q*3)}}}
+ else if(kind==='ring'){core(c,0,cy-40,12,t);
+  for(let i=0;i<18;i++){const a=t/700+i/18*6.28;shard(c,Math.cos(a)*92,cy+30+Math.sin(a)*26,12,a+1.57,i)}
+  for(let i=0;i<9;i++){const a=-t/1000+i/9*6.28;shard(c,Math.cos(a)*56,cy-2+Math.sin(a)*17,8,a+1.57,i+2)}}
+ else if(kind==='needle'){for(let i=0;i<36;i++){const p=i/36;
+   shard(c,Math.sin(t/900+p*6.28)*104,cy+Math.sin(t/650+p*12.5)*64,6,Math.cos(t/900+p*6.28)*1.2,i)}}
+ else if(kind==='monolith'){const bob=Math.sin(t/900)*6;
+  shard(c,0,cy+bob,52,Math.sin(t/1200)*.12,1);
+  c.strokeStyle='#8fe3ff';c.lineWidth=2;c.globalAlpha=.85;
+  c.beginPath();c.moveTo(-7,cy-62+bob);c.lineTo(9,cy-18+bob);c.lineTo(-12,cy+26+bob);c.lineTo(5,cy+70+bob);c.stroke();
+  c.globalAlpha=1;core(c,0,cy+bob,10,t);
+  for(let i=0;i<8;i++){const a=t/1500+i/8*6.28;shard(c,Math.cos(a)*88,cy+bob+Math.sin(a)*68,9,a,i)}}
+ else{const px=Math.sin(t/620)*60,py=cy+Math.sin(t/430)*34;
+  for(let i=12;i>0;i--)shard(c,px-Math.cos(t/620)*i*12,py+Math.sin(t/430-i*.3)*i*3,12-i*.65,t/500+i,i);
+  core(c,px,py,12,t)}
+ if(hurt){c.fillStyle='rgba(255,255,255,.4)';c.beginPath();c.arc(0,cy,74,0,7);c.fill()}
+ c.restore();
+}
+const SPECIES=['shardling','twin','ring','needle','monolith','comet'];
+const MON=SPECIES;
 show=function(res,msg){
  anim++;const id=anim;
  const old=document.getElementById('fsbattle');if(old)old.remove();
@@ -145,7 +188,7 @@ show=function(res,msg){
    const mx=w*.72+(k-(waveFoes.length-1)/2)*86+(1-walkP)*w*.45;
    const atk=step.type==='ev'&&!step.e.me&&step.e.n===x.i?p:0;
    const hurt=step.type==='ev'&&step.e.me&&step.e.n===x.i&&p<.5;
-   drawMon(c,MON[(x.i+S.realm)%5],mx,ground,(x.f.boss?2.7:2.0)*Math.min(1.15,w/360),now,atk,hurt,x.f.boss);
+   drawPrism(c,x.f.boss?'boss':SPECIES[(x.i+S.realm)%6],mx,ground,(x.f.boss?1.15:.92)*Math.min(1.15,w/380),now,atk,hurt);
    c.fillStyle='rgba(0,0,0,.55)';c.fillRect(mx-52,ground-178,104,13);
    c.fillStyle='#5ac46a';c.fillRect(mx-51,ground-177,102*Math.max(0,fh),11);
    c.fillStyle='#fff';c.font='bold 11px sans-serif';c.textAlign='center';
