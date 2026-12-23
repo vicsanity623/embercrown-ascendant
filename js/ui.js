@@ -17,7 +17,7 @@ function scene(){let em='';for(let i=0;i<16;i++)em+=`<circle class="em" cx="${(i
 ${house(35,255,'#7a2f35')}${house(230,315,'#2f5f7a')}<circle cx="85" cy="310" r="55" fill="url(#glow)"/><path fill="#ff9c33" d="M70 325v-18q15-24 30 0v18z"/><path fill="#1a1424" d="M112 225h18v-45h-18z"/>
 <path fill="#c9a46a" d="M150 440q10-70 30-110t-5-70h15q35 50 10 90t0 90z" opacity=".5"/><path fill="#6a4324" d="M65 385h50v30H65z"/><path fill="#e9b949" d="M65 385q25-28 50 0zM86 388h8v14h-8z"/>${em}</svg>`}
 const spot=(a,x,y,t,dot)=>`<button class="spot ${dot?'dot':''}" data-a="${a}" style="left:${x}%;top:${y}%">${t}</button>`;
-V.home=function(){return `<div class="quests">${quests().map(q=>`<button data-a="quest:${q.id}" class="${q.ok?'ok':''}" ${q.ok?'':'disabled'}><span>${q.t}</span><b>${q.ok?'Claim':''}</b></button>`).join('')}</div><div class="scene">${scene()}`
+V.home=function(){return `<div class="scene"><div class="quests">${quests().map(q=>`<button data-a="quest:${q.id}" class="${q.ok?'ok':''}" ${q.ok?'':'disabled'}><span>${q.t}</span><b>${q.ok?'Claim':''}</b></button>`).join('')}</div>${scene()}`
  +spot('win:arena',73,35,'Arena',CONFIG.arenaTries>S.q.arena)+spot('win:forge',24,80,'Workshop',S.ore>=CONFIG.craftOre&&S.gold>=craftCost())+spot('win:shop',78,88,'Shop',S.daily!==today())+spot('win:patrol',25,99,'Patrol',hours()>=1)+'</div>'};
 let open='';
 function panel(){const h=hours();return open==='shop'?`<h3>Daily package, tier LV${tier()}</h3><p>${desc(dailyR())}</p>${S.daily!==today()?btn('daily','CLAIM FREE',true,'go'):'<p>Claimed. A new package arrives at midnight.</p>'}`
