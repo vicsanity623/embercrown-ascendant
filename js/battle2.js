@@ -179,7 +179,7 @@ show=function(res,msg){
     else if(Math.random()<.3){bubble=MLINES[R(MLINES.length)];bubbleT=now}
     const tx=e.me?w*.72:w*.26,ty=h*.58;
     nums.push({x:tx+(Math.random()-.5)*40,y:ty-120,text:(e.c?'CRITICAL!! ':'')+fmt(e.v),crit:e.c,t:now});
-    for(let i=0;i<(e.c?40:22);i++)parts.push({x:tx,y:ty-60,vx:(Math.random()-.5)*7,vy:-Math.random()*6,g:.25,life:1,col:e.c?'#ffd94a':'#ffb03a'});
+    for(let i=0;i<Math.round((e.c?40:22)*(0.7+Math.min(1,Math.log10(1+(typeof power==='function'?power():215))/5)));i++)parts.push({x:tx,y:ty-60,vx:(Math.random()-.5)*7,vy:-Math.random()*6,g:.25,life:1,col:e.c?'#ffd94a':'#ffb03a'});
     beep(e.c?1200:700,.08);
    }
    if(step.type==='end'){finish()}
@@ -219,7 +219,8 @@ show=function(res,msg){
   const ground=h*.74,heroX=w*.24;
   const walkP=step.type==='banner'&&step.wave?Math.min(1,p):1;
   const heroAtk=step.type==='ev'&&step.e.me?p:0;
-  const dash=heroAtk>0?Math.sin(Math.min(1,heroAtk*1.15)*Math.PI)*w*.30:0;
+  const intensity=Math.min(1,Math.log10(1+(typeof power==='function'?power():215))/5);
+  const dash=heroAtk>0?Math.sin(Math.min(1,heroAtk*1.15)*Math.PI)*w*(.22+intensity*.16):0;
   const heroHurt=step.type==='ev'&&!step.e.me&&p<.5;
   drawKnight(c,heroX+dash,ground,Math.min(1.75,w/260),now,heroAtk,heroHurt);
   /* hero HP */
