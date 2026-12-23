@@ -137,12 +137,21 @@ show=function(res,msg){
  const old=document.getElementById('fsbattle');if(old)old.remove();
  const wrap=document.createElement('div');wrap.id='fsbattle';
  wrap.style.cssText='position:fixed;inset:0;z-index:60;background:#000';
- wrap.innerHTML=`<canvas style="width:100%;height:100%;display:block"></canvas>
+ wrap.innerHTML=`<canvas style="position:relative;z-index:1;width:100%;height:100%;display:block"></canvas>
  <div style="position:absolute;right:14px;bottom:18px;display:flex;gap:10px">
  <button id="fsSpeed" style="width:52px;height:52px;border-radius:50%;background:#2c2138;color:#ffe9b0;border:2px solid #c9a44a;font-size:17px">x1</button>
  <button id="fsSkip" style="width:52px;height:52px;border-radius:50%;background:#2c2138;color:#ffe9b0;border:2px solid #c9a44a">Skip</button></div>
  <div id="end" style="position:absolute;left:0;right:0;bottom:84px;text-align:center;color:#ffe9b0"></div>`;
  document.body.append(wrap);
+ /* Three.js fire: hellish stages (Hard / late realms) or ultra Kai aura */
+ const kai=(S.kais||[]).find(k=>k.id===S.kaiEq);
+ const KAI_PAL=[[0xff3d00,0xff9100,0xfff3b0],[0x1565c0,0x4fc3f7,0xe1f5fe],[0x2e7d32,0x9ccc65,0xf1f8e9],[0x6a1b9a,0xba68c8,0xf3e5f5],[0x37474f,0x90a4ae,0xffffff],[0x5e17eb,0xb45ae0,0xf3d9ff]];
+ const hellish=S.hard||S.realm>=5;
+ window.__fireOn=!!(hellish||(kai&&kai.r>=3));
+ if(window.__fireOn&&window.startFire){
+  const pal=(kai&&kai.r>=3)?KAI_PAL[kai.set%6]:(S.realm>=7?[0x5e17eb,0xb45ae0,0xf3d9ff]:[0xff3d00,0xff9100,0xfff3b0]);
+  window.__stopFire=startFire(wrap,pal);
+ }
  const cv=wrap.querySelector('canvas'),c=cv.getContext('2d');
  let speed=1,skipped=false;
  wrap.querySelector('#fsSpeed').onclick=e=>{speed=speed===1?2:1;e.target.textContent='x'+speed};
@@ -188,7 +197,7 @@ show=function(res,msg){
   const ei=evIndexAt(si);
   const curW=step.wave||(ei>=0&&foes[ev[ei].n]?foes[ev[ei].n].w||1:1);
   const pal=PAL[S.realm%9];
-  const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#08141a');g.addColorStop(.55,pal[0]);g.addColorStop(1,pal[1]);
+  const g=c.createLinearGradient(0,0,0,h);if(window.__fireOn){g.addColorStop(0,'rgba(8,4,10,.88)');g.addColorStop(.6,'rgba(20,6,8,.45)');g.addColorStop(1,'rgba(30,8,4,.25)')}else{g.addColorStop(0,'#08141a');g.addColorStop(.55,pal[0]);g.addColorStop(1,pal[1])}
   c.fillStyle=g;c.fillRect(0,0,w,h);
   /* jagged crystal mountains */
   for(let layer=0;layer<2;layer++){c.fillStyle=layer?'rgba(20,60,64,.85)':'rgba(12,38,44,.9)';
