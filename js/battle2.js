@@ -146,11 +146,19 @@ show=function(res,msg){
  /* Three.js fire: hellish stages (Hard / late realms) or ultra Kai aura */
  const kai=(S.kais||[]).find(k=>k.id===S.kaiEq);
  const KAI_PAL=[[0xff3d00,0xff9100,0xfff3b0],[0x1565c0,0x4fc3f7,0xe1f5fe],[0x2e7d32,0x9ccc65,0xf1f8e9],[0x6a1b9a,0xba68c8,0xf3e5f5],[0x37474f,0x90a4ae,0xffffff],[0x5e17eb,0xb45ae0,0xf3d9ff]];
- const hellish=S.hard||S.realm>=5;
- window.__fireOn=!!(hellish||(kai&&kai.r>=3));
+ const isBoss=(res.foes||[]).some(f=>f.boss);
+ const done=(S.done[S.hard][S.realm]||0);
+ /* fire scaling: boss stages light early, grows per realm + stages cleared, final realm = firestorm */
+ let fireI=0;
+ if(isBoss)fireI=.32+S.realm*.07;
+ if(S.realm>=5||S.hard)fireI=Math.max(fireI,.45+S.realm*.09+done*.012+(S.hard?.25:0));
+ if(S.realm===8)fireI=Math.max(fireI,.85+done*.02);
+ if(kai&&kai.r>=3)fireI=Math.max(fireI,.4+kai.r*.14);
+ fireI=Math.min(1.9,fireI);
+ window.__fireOn=fireI>0;
  if(window.__fireOn&&window.startFire){
   const pal=(kai&&kai.r>=3)?KAI_PAL[kai.set%6]:(S.realm>=7?[0x5e17eb,0xb45ae0,0xf3d9ff]:[0xff3d00,0xff9100,0xfff3b0]);
-  window.__stopFire=startFire(wrap,pal);
+  window.__stopFire=startFire(wrap,pal,fireI);
  }
  const cv=wrap.querySelector('canvas'),c=cv.getContext('2d');
  let speed=1,skipped=false;

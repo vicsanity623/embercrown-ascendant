@@ -1,8 +1,8 @@
 'use strict';
 /* Pass B: walls, 3 waves, no skipping, sweep and repeat. No new save fields. */
-const wallMult=(r,n)=>{const l=r*50+n;return(Math.min(1.25,CONFIG.ease+l*CONFIG.easeStep))*(n%10===0?CONFIG.wallMult:n%3===0?CONFIG.bossMult:1)};
+const wallMult=(r,n)=>{const l=r*50+n;return(Math.min(1.25,CONFIG.ease+l*CONFIG.easeStep))*(n%10===0?CONFIG.wallMult:n%2===0?CONFIG.bossMult:1)};
 function stageFoes(r,n,h){const l=stageL(r,n,h),m=wallMult(r,n)*(h?CONFIG.hardPower:1),mk=(w,x,boss)=>({...foe(l,m*x,boss),w});
- return[mk(1,.8),mk(2,.6),mk(2,.6),n%3===0?mk(3,.65,true):mk(3,1.1)]}
+ return[mk(1,.8),mk(2,.6),mk(2,.6),n%2===0?mk(3,.65,true):mk(3,1.1)]}
 /* expected-damage check: would these stats, scaled by x, clear the stage? */
 function clears(s,x,foes){let hp=s.hp*x,a=s.atk*x;const d=s.def*x;
  for(const f of foes){const out=a*a/(a+f.def)*(1+s.crit/100),inc=f.atk*f.atk/(f.atk+d)*1.05;let fh=f.hp,p=0,q=0,t=0;
@@ -13,9 +13,9 @@ const realmOpen=r=>r===0||S.done[0][r-1]>=50||S.done[0][r]>0;
 const won=(r,n,h)=>S.done[h][r]>=n;
 const canFight=(r,n,h)=>realmOpen(r)&&(won(r,n,h)||n===S.done[h][r]+1&&(!h||won(r,n,0)));
 function reward(r,n,h){const l=stageL(r,n,h),k=h?CONFIG.hardReward:1,first=!won(r,n,h),w={gold:Math.round((25+l*2)*scale(l)*k*.45),xp:(30+l*9)*k,ore:(1+R(3))*k};
- if(first&&n%3===0)w.ember=(n%10===0?15:5)*k;gain(w);bump('win');S.done[h][r]=Math.max(S.done[h][r],n);
+ if(first&&n%2===0)w.ember=(n%10===0?15:5)*k;gain(w);bump('win');S.done[h][r]=Math.max(S.done[h][r],n);
  book();const got={};for(const m of dropsAt(l))if(Math.random()<MATS[m][3]*.6)got[m]=(1+R(2))*k;for(const m in got)S.mats[m]=(S.mats[m]||0)+got[m];
- const extra=[];if(n%3===0&&Math.random()<(first?.6:.15))extra.push(dropRune(l));if(Math.random()<.04){const i=makeItem(SLOTS[R(5)],roll());extra.push('Loot: '+RAR[i.r]+' '+NAMES[i.s])}
+ const extra=[];if(n%2===0&&Math.random()<(first?.6:.15))extra.push(dropRune(l));if(Math.random()<.04){const i=makeItem(SLOTS[R(5)],roll());extra.push('Loot: '+RAR[i.r]+' '+NAMES[i.s])}
  return{w,got,extra}}
 function lootText(w,got,extra){return[desc(w),...Object.entries(got).map(([m,c])=>MATS[m][0]+' x'+c),...extra].join(', ')}
 function advice(){const tips=[];if(S.pts)tips.push(`Spend your ${S.pts} stat points (Hero).`);
@@ -23,10 +23,10 @@ function advice(){const tips=[];if(S.pts)tips.push(`Spend your ${S.pts} stat poi
  if(worn().some(i=>i.plus<5))tips.push('Upgrade your worn gear (Workshop).');
  if(Object.keys(S.pets).length)tips.push('Level up your pets.');else tips.push('Summon a pet for a permanent bonus.');
  return'<ul>'+tips.slice(0,4).map(t=>`<li>${t}</li>`).join('')+'</ul>'}
-V.map=function(){const r=S.realm,h=S.hard,done=S.done[h][r];let b='';for(let n=1;n<=50;n++){const tag=n%10===0?' Wall':n%3===0?' Boss':'';b+=btn('stage:'+n,n+tag,canFight(r,n,h),n===done+1&&canFight(r,n,h)?'go':'')}
+V.map=function(){const r=S.realm,h=S.hard,done=S.done[h][r];let b='';for(let n=1;n<=50;n++){const tag=n%10===0?' Wall':n%2===0?' Boss':'';b+=btn('stage:'+n,n+tag,canFight(r,n,h),n===done+1&&canFight(r,n,h)?'go':'')}
  return`<div class="row">${REALMS.map((x,i)=>btn('realm:'+i,ROMAN[i],realmOpen(i),i===r?'go':'')).join('')}</div>`+card(REALMS[r],btn('hard',h?'Hard':'Normal')+` Won ${done}/50. Win every stage to open the next realm.<div class="grid">${b}</div>`)};
 A.stage=x=>{const n=+x,r=S.realm,h=S.hard;if(!canFight(r,n,h))return;book();const foes=stageFoes(r,n,h),mine=power(),req=requiredCP(foes),p=Math.round(winRate(foes)*100),old=won(r,n,h),met=mine>=req,ok=S.stam>=CONFIG.stageCost;
- modal(`<h3>${REALMS[r]} ${n}${h?' Hard':''}</h3><div class="cpbox"><span>My CP</span><b class="${met?'up':'down'}">${fmt(mine)}</b><span>Required CP, about</span><b class="${met?'up':'down'}">${fmt(req)}</b><span>Win chance now</span><b>${p}%</b></div><p>3 waves${n%3===0?', boss in wave 3':''}. HP carries over with no healing.</p><p><small>Drops: ${dropsAt(stageL(r,n,h)).map(m=>MATS[m][0]+' '+Math.round(MATS[m][3]*100)+'%').join(', ')||'no materials'}</small></p><p>${btn('fight:'+n,'Start ('+CONFIG.stageCost+' stamina)',ok,'go')} ${btn('multi:'+n+'.r','Repeat',ok)} ${btn('multi:'+n+'.s','Sweep',ok&&old&&met)} ${btn('close','Cancel')}</p><p><small>${!old?'Sweep and Skip unlock after your first win.':!met?'Sweep needs the required CP.':'Sweep is available.'}</small></p>`)};
+ modal(`<h3>${REALMS[r]} ${n}${h?' Hard':''}</h3><div class="cpbox"><span>My CP</span><b class="${met?'up':'down'}">${fmt(mine)}</b><span>Required CP, about</span><b class="${met?'up':'down'}">${fmt(req)}</b><span>Win chance now</span><b>${p}%</b></div><p>3 waves${n%2===0?', boss in wave 3':''}. HP carries over with no healing.</p><p><small>Drops: ${dropsAt(stageL(r,n,h)).map(m=>MATS[m][0]+' '+Math.round(MATS[m][3]*100)+'%').join(', ')||'no materials'}</small></p><p>${btn('fight:'+n,'Start ('+CONFIG.stageCost+' stamina)',ok,'go')} ${btn('multi:'+n+'.r','Repeat',ok)} ${btn('multi:'+n+'.s','Sweep',ok&&old&&met)} ${btn('close','Cancel')}</p><p><small>${!old?'Sweep and Skip unlock after your first win.':!met?'Sweep needs the required CP.':'Sweep is available.'}</small></p>`)};
 A.multi=x=>{const[n,kind]=x.split('.'),max=Math.floor(S.stam/CONFIG.stageCost),sw=kind==='s';if(max<1)return;
  modal(`<h3>${sw?'Sweep':'Repeat'} stage ${n}</h3><p>${sw?'Instant clears with rewards and EXP. No battle.':'Battles play back to back and stop at the first loss.'}</p><p><b id="cntl">1 run, ${CONFIG.stageCost} stamina</b></p><input id="cnt" type="range" min="1" max="${max}" value="1" aria-label="Number of runs"><p>${btn((sw?'sweep:':'repeat:')+n,'Start',true,'go')} ${btn('close','Cancel')}</p>`)};
 document.addEventListener('input',e=>{const l=$('cntl');if(e.target.id==='cnt'&&l){const c=+e.target.value;l.textContent=c+(c>1?' runs, ':' run, ')+c*CONFIG.stageCost+' stamina'}});

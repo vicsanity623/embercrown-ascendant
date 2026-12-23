@@ -20,8 +20,8 @@ const px=n=>180+105*Math.sin(n*.75),py=n=>44+(n-1)*78,H=py(50)+60;
 V.map=function(){const r=S.realm,h=S.hard,done=S.done[h][r],[bg,fg,deco]=THEME[r];
  let path=`M${px(1)} ${py(1)}`,art='',nodes='';for(let n=2;n<=50;n++)path+=` Q${px(n-.5)} ${py(n-.5)} ${px(n)} ${py(n)}`;
  for(let i=0;i<70;i++){const y=(i*173)%(H-40),x=i%2?8+(i*37)%50:300+(i*53)%40;art+=`<path transform="translate(${x} ${y}) scale(${1+i%3*.4})" d="${deco}"/>`}
- const mats=new Set();for(let n=1;n<=50;n++){const d=dropsAt(stageL(r,n,0));d.forEach(m=>mats.add(m));const st=n<=done?'won':canFight(r,n,h)?'now':'lock',kind=n%10===0?' boss wall':n%3===0?' boss':'';
-  nodes+=`<button class="node ${st}${kind}" style="left:${px(n)/3.6}%;top:${py(n)}px" data-a="stage:${n}" aria-label="Stage ${n}" ${st==='lock'?'disabled':''}>${n}</button><div class="mats" style="left:${px(n)/3.6}%;top:${py(n)+(n%3?23:30)}px">${d.map(matIcon).join('')}</div>`}
+ const mats=new Set();for(let n=1;n<=50;n++){const d=dropsAt(stageL(r,n,0));d.forEach(m=>mats.add(m));const st=n<=done?'won':canFight(r,n,h)?'now':'lock',kind=n%10===0?' boss wall':n%2===0?' boss':'';
+  nodes+=`<button class="node ${st}${kind}" style="left:${px(n)/3.6}%;top:${py(n)}px" data-a="stage:${n}" aria-label="Stage ${n}" ${st==='lock'?'disabled':''}>${n}</button><div class="mats" style="left:${px(n)/3.6}%;top:${py(n)+(n%2?23:30)}px">${d.map(matIcon).join('')}</div>`}
  return`<div class="rtabs"><div class="row">${REALMS.map((x,i)=>btn('realm:'+i,ROMAN[i],realmOpen(i),i===r?'go':'')).join('')}</div><div class="row"><b>${REALMS[r]} ${done}/50</b>${btn('hard',h?'Hard':'Normal')}</div></div>`
  +(mats.size?`<p class="legend">${[...mats].map(m=>`<span>${matIcon(m)}${MATS[m][0]}</span>`).join(' ')}</p>`:'<p class="legend">No recipe materials drop in this realm.</p>')
  +`<div class="map" style="height:${H}px;background:${bg}"><svg class="land" viewBox="0 0 360 ${H}" preserveAspectRatio="none"><g fill="${fg}" stroke="${fg}" opacity=".7">${art}</g><path d="${path}" fill="none" stroke="#1a120c" stroke-width="20"/><path d="${path}" fill="none" stroke="#c9a46a" stroke-width="12" stroke-dasharray="14 6"/></svg>${nodes}</div>`};
