@@ -22,7 +22,7 @@ const ICON={weapon:'M6 28L24 4l6-1-1 6L11 31M5 22l10 10',armor:'M8 6l9 4 9-4 4 9
 const $=id=>document.getElementById(id),R=n=>Math.floor(Math.random()*n),today=()=>new Date().toDateString();
 const fmt=n=>{n=Math.floor(n);const u=['','K','M','B','T','Q'];let i=0;while(n>=1000&&i<5){n/=1000;i++}return i?n.toFixed(2)+u[i]:''+n};
 const svg=s=>`<svg viewBox="0 0 34 34" aria-hidden="true"><path d="${ICON[s]}"/></svg>`;
-const fresh=()=>({lv:1,xp:0,gold:1000,ore:40,ember:300,stam:CONFIG.stamina,stamT:Date.now(),patrolT:Date.now()-72e5,daily:'',pts:0,al:{hp:0,atk:0,def:0,spd:0,crit:0},inv:[],eq:{},pets:{},nid:1,pity:0,done:[Array(9).fill(0),Array(9).fill(0)],realm:0,hard:0,tower:0,rank:0,main:0,q:{day:'',n:{},got:{},arena:0},mute:false});
+const fresh=()=>({lv:1,xp:0,gold:1000,ore:40,ember:150,stam:CONFIG.stamina,stamT:Date.now(),patrolT:Date.now()-72e5,daily:'',pts:0,al:{hp:0,atk:0,def:0,spd:0,crit:0},inv:[],eq:{},pets:{},nid:1,pity:0,done:[Array(9).fill(0),Array(9).fill(0)],realm:0,hard:0,tower:0,rank:0,main:0,q:{day:'',n:{},got:{},arena:0},mute:false});
 let S=fresh(),tab='home',sub='craft',anim=0;
 function valid(o){return o&&typeof o.lv==='number'&&Array.isArray(o.inv)&&o.al&&o.q&&Array.isArray(o.done)}
 try{const o=JSON.parse(localStorage.getItem(KEY));if(valid(o))S={...fresh(),...o}}catch(e){}
@@ -66,9 +66,9 @@ function show(res,msg){anim++;const id=anim;modal('<canvas id="cv" width="420" h
 const stageL=(r,n,h)=>r*50+n+(h?20:0);
 function bump(k){S.q.n[k]=(S.q.n[k]||0)+1}
 const DAILYQ=[['win','Win 5 battles',5],['craft','Craft 1 item',1],['up','Try 1 upgrade',1],['patrol','Claim patrol',1]];
-function quests(){const cleared=S.done.flat().reduce((a,b)=>a+b,0),g=(S.main+1)*3;return[{id:'main',t:`Clear ${g} stages (${Math.min(cleared,g)}/${g})`,ok:cleared>=g,r:{ember:80,gold:500*(S.main+1),ore:15}},...DAILYQ.filter(q=>!S.q.got[q[0]]).map(([id,t,n])=>({id,t:`${t} (${Math.min(S.q.n[id]||0,n)}/${n})`,ok:(S.q.n[id]||0)>=n,r:{ember:25,xp:need()>>3,ore:5}}))].sort((a,b)=>b.ok-a.ok).slice(0,3)}
+function quests(){const cleared=S.done.flat().reduce((a,b)=>a+b,0),g=(S.main+1)*3;return[{id:'main',t:`Clear ${g} stages (${Math.min(cleared,g)}/${g})`,ok:cleared>=g,r:{ember:20,gold:500*(S.main+1),ore:15}},...DAILYQ.filter(q=>!S.q.got[q[0]]).map(([id,t,n])=>({id,t:`${t} (${Math.min(S.q.n[id]||0,n)}/${n})`,ok:(S.q.n[id]||0)>=n,r:{ember:5,xp:need()>>3,ore:5}}))].sort((a,b)=>b.ok-a.ok).slice(0,3)}
 const hours=()=>Math.min(CONFIG.patrolHours,(Date.now()-S.patrolT)/36e5);
-const patrolR=()=>{const h=hours(),k=scale(S.lv);return{gold:h*CONFIG.patrolGoldPerHour*k,xp:Math.floor(h*CONFIG.patrolExpPerHour*(1+S.lv*.15)),ore:Math.floor(h*4),ember:Math.floor(h*8)}};
+const patrolR=()=>{const h=hours(),k=scale(S.lv);return{gold:h*CONFIG.patrolGoldPerHour*k,xp:Math.floor(h*CONFIG.patrolExpPerHour*(1+S.lv*.15)),ore:Math.floor(h*4),ember:Math.floor(h*1)}};
 const tier=()=>S.lv>=400?400:S.lv>=300?300:S.lv>=100?100:1;
 const dailyR=()=>{const m={1:1,100:3,300:7,400:10}[tier()];return{gold:600*scale(S.lv),ember:100*m,ore:15*m,xp:Math.floor(need()*.4)}};
 function tick(){const now=Date.now(),step=CONFIG.staminaRegenSec*1e3,n=Math.floor((now-S.stamT)/step);if(n>0){if(S.stam<CONFIG.stamina)S.stam=Math.min(CONFIG.stamina,S.stam+n);S.stamT+=n*step}if(S.q.day!==today())S.q={day:today(),n:{},got:{},arena:0}}
@@ -112,8 +112,8 @@ const A={
  stage:x=>{const n=+x,l=stageL(S.realm,n,S.hard);modal(`<h3>${REALMS[S.realm]} ${n}</h3><p>${n%3?'3 wild wisps':'2 wisps and a guardian'}, level ${l}. Power about ${fmt(power(foe(l,S.hard?CONFIG.hardPower:1)))}.</p><p>Rewards: gold, ore, EXP ${fmt((40+l*14)*(S.hard?CONFIG.hardReward:1))}, chance of gear. Costs ${CONFIG.stageCost} stamina.</p>${btn('fight:'+n,'Fight',S.stam>=CONFIG.stageCost,'go')} ${btn('close','Back')}`)},
  fight:x=>{if(S.stam<CONFIG.stageCost)return;const n=+x,h=S.hard,r=S.realm,l=stageL(r,n,h),m=h?CONFIG.hardPower:1,k=h?CONFIG.hardReward:1;S.stam-=CONFIG.stageCost;const res=fight([foe(l,m),foe(l,m),foe(l,m,n%3===0)]);let msg='';
   if(res.win){const w={gold:(60+l*4)*scale(l)*k,xp:(40+l*14)*k,ore:(3+R(4))*k};if(n%3===0)w.ember=30*k;gain(w);bump('win');S.done[h][r]=Math.max(S.done[h][r],n);msg=desc(w);if(n%3===0&&Math.random()<.5)msg+='. '+dropRune(l);if(Math.random()<.25){const i=makeItem(SLOTS[R(5)],roll());msg+='. Loot: '+RAR[i.r]+' '+NAMES[i.s]}}show(res,msg)},
- duel:x=>{if(S.q.arena>=CONFIG.arenaTries)return;S.q.arena++;const s=stats(),m=[.8,.95,1.1][+x]||1,f={hp:s.hp*m,atk:s.atk*m*.8,def:s.def*m,spd:s.spd*m,crit:s.crit},res=fight([f]);const w={ember:40+20*+x,gold:500*scale(S.lv)};if(res.win){gain(w);bump('win');S.rank=Math.min(499,S.rank+5+5*+x)}show(res,desc(w))},
- tower:()=>{const n=S.tower+1,res=fight([foe(n*3,1.1,n%5===0)]),w={gold:200*n*scale(n),ore:5+n,ember:15,xp:60*n};let extraMsg='';if(res.win){S.tower=n;gain(w);bump('win');if(n%3===0)extraMsg='. '+dropRune(n*3)}show(res,desc(w)+extraMsg)},
+ duel:x=>{if(S.q.arena>=CONFIG.arenaTries)return;S.q.arena++;const s=stats(),m=[.8,.95,1.1][+x]||1,f={hp:s.hp*m,atk:s.atk*m*.8,def:s.def*m,spd:s.spd*m,crit:s.crit},res=fight([f]);const w={ember:8+4*+x,gold:500*scale(S.lv)};if(res.win){gain(w);bump('win');S.rank=Math.min(499,S.rank+5+5*+x)}show(res,desc(w))},
+ tower:()=>{const n=S.tower+1,res=fight([foe(n*3,1.1,n%5===0)]),w={gold:200*n*scale(n),ore:5+n,ember:3,xp:60*n};let extraMsg='';if(res.win){S.tower=n;gain(w);bump('win');if(n%3===0)extraMsg='. '+dropRune(n*3)}show(res,desc(w)+extraMsg)},
  craft:s=>{const c=craftCost();if(S.ore<CONFIG.craftOre||S.gold<c)return;S.ore-=CONFIG.craftOre;S.gold-=c;bump('craft');beep(440,.2);reveal(makeItem(s,roll()))},
  summon:t=>{if(S.ember<CONFIG.summonCost)return;S.ember-=CONFIG.summonCost;S.pity++;beep(660,.3);const r=roll(S.pity>=CONFIG.pity?2:0);if(r>=2)S.pity=0;if(t==='gear')return reveal(makeItem(SLOTS[R(5)],r));const n=R(PETS.length);S.pets[n]=(S.pets[n]||0)+1+r;modal(`<h3>${PETS[n][0]}</h3><p>Now level ${S.pets[n]}.</p>${closeBtn}`)},
  up:id=>{const i=S.inv.find(i=>i.id===+id);if(!i||i.plus>=15||S.gold<upCost(i))return;S.gold-=upCost(i);bump('up');if(Math.random()*100<CONFIG.upgradeRate[i.plus]){i.plus++;toast('Success +'+i.plus);beep(990,.2)}else{toast('Failed, level kept');beep(160,.2)}},
@@ -155,6 +155,6 @@ const triesLeft=()=>3-(S.wb.day===today()?S.wb.tries:0);
 function bossView(){if(!S.wb.base)S.wb.base=stats().atk*10;return card('World boss: '+BOSS[S.wb.week%4],`<p>${triesLeft()} attacks left today. Rank pays embers when the week ends.</p>`+btn('boss','Attack',triesLeft()>0,'go')+'<ol>'+board().map(([n,d])=>`<li>${n==='You'?'<b>You</b>':n}: ${fmt(d)}</li>`).join('')+'</ol>')}
 A.boss=()=>{if(triesLeft()<=0)return;if(S.wb.day!==today()){S.wb.day=today();S.wb.tries=0}S.wb.tries++;const h=stats();
  const res=fight([{hp:1e300,atk:0,def:2*scale(S.lv),spd:90,crit:0,boss:true}]);const dmg=res.ev.reduce((a,e)=>a+(e.me?e.v:0),0);res.win=true;
- if(!S.wb.base)S.wb.base=h.atk*40;S.wb.total+=dmg;const w={gold:800*scale(S.lv),ember:60};gain(w);bump('win');show(res,'You dealt '+fmt(dmg)+' damage. '+desc(w)+'. '+dropRune(S.lv))};
+ if(!S.wb.base)S.wb.base=h.atk*40;S.wb.total+=dmg;const w={gold:800*scale(S.lv),ember:15};gain(w);bump('win');show(res,'You dealt '+fmt(dmg)+' damage. '+desc(w)+'. '+dropRune(S.lv))};
 A.sock=x=>{const[i,r]=x.split('.').map(Number);S.sock[i]=r};A.unsock=id=>delete S.sock[id];
 render();

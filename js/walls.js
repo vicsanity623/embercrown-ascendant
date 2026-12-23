@@ -13,7 +13,7 @@ const realmOpen=r=>r===0||S.done[0][r-1]>=50||S.done[0][r]>0;
 const won=(r,n,h)=>S.done[h][r]>=n;
 const canFight=(r,n,h)=>realmOpen(r)&&(won(r,n,h)||n===S.done[h][r]+1&&(!h||won(r,n,0)));
 function reward(r,n,h){const l=stageL(r,n,h),k=h?CONFIG.hardReward:1,first=!won(r,n,h),w={gold:Math.round((25+l*2)*scale(l)*k*.45),xp:(30+l*9)*k,ore:(1+R(3))*k};
- if(first&&n%3===0)w.ember=(n%10===0?80:25)*k;gain(w);bump('win');S.done[h][r]=Math.max(S.done[h][r],n);
+ if(first&&n%3===0)w.ember=(n%10===0?15:5)*k;gain(w);bump('win');S.done[h][r]=Math.max(S.done[h][r],n);
  book();const got={};for(const m of dropsAt(l))if(Math.random()<MATS[m][3]*.6)got[m]=(1+R(2))*k;for(const m in got)S.mats[m]=(S.mats[m]||0)+got[m];
  const extra=[];if(n%3===0&&Math.random()<(first?.6:.15))extra.push(dropRune(l));if(Math.random()<.04){const i=makeItem(SLOTS[R(5)],roll());extra.push('Loot: '+RAR[i.r]+' '+NAMES[i.s])}
  return{w,got,extra}}
