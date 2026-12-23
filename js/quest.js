@@ -24,12 +24,6 @@ A.craftquest=()=>{const r=target();if(!r)return;
   toast('Quest complete: +'+reward.ember+' embers');fly();beep(1046,.25);save();render();return}
  tab='forge';sub='craft';slotTab=r.s;render()};
 /* red bubble on target recipe + its slot tab */
-const oldForge=V.forge;
-V.forge=function(){let h=oldForge();const r=target();if(!r||sub!=='craft')return h;
- h=h.replace(`data-a="slot:${r.s}"`,`data-a="slot:${r.s}" style="position:relative"`);
- h=h.replace(new RegExp(`(<button class="item[^"]*"[^>]*data-a="rec:${r.id}">)`),
-  `<span class="qwrap">$1<span class="qbubble"></span>`);
- return h};
 /* craft preview with ingredient art */
 A.rec=id=>{const r=RECIPES.find(x=>x.id===id);if(!r)return;
  const [lo,hi]=range(r),open=isOpen(r),cost=missing(r);
