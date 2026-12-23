@@ -46,7 +46,7 @@ A.stage=x=>{const n=+x,r=S.realm,h=S.hard;if(!canFight(r,n,h))return;book();
  <div class="cpbox"><span>My CP</span><b class="${met?'up':'down'}">${fmt(mine)}</b>
  <span>Required CP, about</span><b class="${met?'up':'down'}">${fmt(req)}</b>
  <span>Win chance now</span><b>${p}%</b></div>
- <p>3 waves${n%3===0?', boss in wave 3':''}. HP carries over, no healing.</p>
+ <p>3 waves${n%2===0?', boss in wave 3':''}. HP carries over, no healing.</p>
  <div class="inggrid">${drops||'<p>No materials</p>'}</div>
  <p>${btn('fight:'+n,'Start ('+CONFIG.stageCost+' AP)',ok,'go')} ${btn('multi:'+n+'.r','Repeat',ok&&old)} ${btn('multi:'+n+'.s','Sweep',ok&&old&&met)} ${btn('close','Cancel')}</p>
  <p><small>${!old?'Sweep, Repeat and Skip unlock after your first win.':!met?'Sweep needs the required CP.':'Sweep is available.'}</small></p>`)};
