@@ -5,15 +5,21 @@ const oldHeader=header;
 header=function(){ensureAP();oldHeader();const e=$('top');if(!e)return;
  e.innerHTML=e.innerHTML.replace(/<span class="pill" title="stam">([\s\S]*?)<\/span>/,
   `<button class="pill" data-a="apmenu" title="Action Point - tap to refill">$1 · Potions ${S.apPot}</button>`)};
-A.apmenu=()=>{ensureAP();const free=S.apDay!==today();
+const EIGHT=8*3600*1000;
+const gauge=()=>{if(!S.freeAt)S.freeAt=Date.now()-EIGHT;return Math.min(1,(Date.now()-S.freeAt)/EIGHT)};
+const remain=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/3600)+'h '+String(Math.floor(s%3600/60)).padStart(2,'0')+'m '+String(s%60).padStart(2,'0')+'s'};
+A.apmenu=()=>{ensureAP();const g=gauge(),free=g>=1;
  modal(`<h3>Action Point</h3><p><b>${S.stam}/${CONFIG.stamina} AP</b> · AP Potions: <b>${S.apPot}</b></p>
  <p>AP is spent on battles and crafting runs. It recharges over time, or instantly with an AP Potion. Potions come from Patrol rewards (about 3 per hour, up to 36).</p>
  <div class="bar"><i style="width:${S.stam/CONFIG.stamina*100}%"></i></div>
  <p>${btn('apuse','Use AP Potion (full refill)',S.apPot>0&&S.stam<CONFIG.stamina,'go')}
- ${btn('apfree',free?'Free daily refill':'Free refill used today',free&&S.stam<CONFIG.stamina)}
+ ${btn('apfree',free?'Claim free refill + Rune Stone':'Free refill in '+remain(EIGHT-(Date.now()-S.freeAt)),free)}
+ <p><small>Free refill gauge (8h) - claim for a full refill plus 1 Rune Stone</small></p>
+ <div class="bar"><i style="width:${g*100}%"></i></div>
  ${btn('close','Close')}</p>`)};
 A.apuse=()=>{ensureAP();if(S.apPot>0){S.apPot--;S.stam=CONFIG.stamina;beep(980,.2);toast('AP refilled')}A.close();render()};
-A.apfree=()=>{ensureAP();if(S.apDay!==today()){S.apDay=today();S.stam=CONFIG.stamina;beep(980,.2);toast('Free refill used')}A.close();render()};
+A.apfree=()=>{ensureAP();if(gauge()>=1){S.freeAt=Date.now();S.stam=CONFIG.stamina;
+ ensure();const r=dropRune(S.lv*10);beep(980,.2);toast('Free refill + '+r);save()}A.close();render()};
 const oldPatrol=A.patrol;
 A.patrol=()=>{ensureAP();const pot=Math.min(36,Math.floor(hours()*3));oldPatrol();if(pot>0){S.apPot+=pot;toast('+'+pot+' AP Potions')}save();render()};
 /* loot art: one drawn icon per material, deterministic shape+color */
@@ -24,7 +30,7 @@ function matIcon(m){let h=0;for(const ch of m)h=(h*31+ch.charCodeAt(0))>>>0;
 const CUR={gold:['Gold','#f0c94a'],xp:['EXP','#7ae08a'],ore:['Ore','#b8c4d8'],ember:['Embers','#ff8a3a']};
 window.lootGrid=function(t){
  const cells=[];
- for(const k in t.w)if(t.w[k])cells.push(`<div class="lootcell">${matIcon(k)}<b>${fmt(t.w[k])}</b><small>${CUR[k]?CUR[k][0]:k}</small></div>`);
+ for(const k in t.w)if(t.w[k]&&isFinite(t.w[k]))cells.push(`<div class="lootcell">${matIcon(k)}<b>${fmt(t.w[k])}</b><small>${CUR[k]?CUR[k][0]:k}</small></div>`);
  for(const m in t.got)cells.push(`<div class="lootcell">${matIcon(m)}<b>x${t.got[m]}</b><small>${MATS[m][0]}</small></div>`);
  for(const x of t.extra)cells.push(`<div class="lootcell">${matIcon(x)}<b></b><small>${x}</small></div>`);
  return cells.length?`<div class="lootgrid">${cells.join('')}</div>`:'<p>No rewards.</p>';

@@ -57,7 +57,7 @@ function drawKnight(c,x,y,s,t,atk,hurt){
  c.beginPath();c.moveTo(12,-66);c.lineTo(hx,hy);c.stroke();
  c.save();c.translate(hx,hy);c.rotate(-.06-thrust*.05);
  if(NC_SWORD.complete&&NC_SWORD.naturalWidth){
-  c.save();c.rotate(-.72);c.drawImage(NC_SWORD,-14,-58,64,64);c.restore();
+  c.save();c.rotate(1.42);c.drawImage(NC_SWORD,-32,-66,64,64);c.restore();
  }else{
   c.fillStyle='#eef3ff';c.beginPath();
   c.moveTo(4,-2.6);c.lineTo(46,-1);c.lineTo(56,0);c.lineTo(46,1.6);c.lineTo(4,2.6);c.closePath();c.fill();
