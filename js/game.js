@@ -38,7 +38,7 @@ const desc=r=>Object.entries(r).map(([k,v])=>fmt(v)+' '+({xp:'EXP',ember:'embers
 function claim(r){gain(r);beep(880,.15);toast('Claimed '+desc(r));fly()}
 const val=i=>i.v*(1+i.plus*.12);
 function stats(){ensure();const k=scale(S.lv),s={hp:200*k,atk:22*k,def:6*k,spd:100,crit:5},pct={hp:0,atk:0,def:0,spd:0,crit:0};
- for(const sl of SLOTS){const i=S.inv.find(x=>x.id===S.eq[sl]);if(!i)continue;const st=STAT[sl];if(st==='crit'||st==='spd')pct[st]+=val(i);else s[st]+=val(i);pct[i.sub]+=i.sv}
+ for(const sl of SLOTS){const i=S.inv.find(x=>x.id===S.eq[sl]);if(!i)continue;const st=STAT[sl];if(st==='crit'||st==='spd')pct[st]+=val(i);else s[st]+=val(i);pct[i.sub]+=i.sv;if(i.sub2)pct[i.sub2]+=i.sv2}
  extra(pct);
  PETS.forEach((p,n)=>{if(S.pets[n])pct[p[1]]+=3+S.pets[n]});
  for(const a in S.al)pct[a]+=S.al[a];
@@ -75,7 +75,7 @@ function tick(){const now=Date.now(),step=CONFIG.staminaRegenSec*1e3,n=Math.floo
 const btn=(a,t,on=true,cls='')=>`<button data-a="${a}" class="${cls}" ${on?'':'disabled'}>${t}</button>`;
 function header(){const e=$('top');if(!e)return;const mid=new Date();mid.setHours(24,0,0,0);e.innerHTML=`<div class="row"><b>Lv ${S.lv}</b><span>Power ${fmt(power())}</span>${btn('mute',S.mute?'Sound off':'Sound on')}</div><div class="bar"><i style="width:${S.xp/need()*100}%"></i></div><div class="row"><span>Stamina ${S.stam}/${CONFIG.stamina}</span><span>Gold ${fmt(S.gold)}</span><span>Ore ${fmt(S.ore)}</span><span>Embers ${fmt(S.ember)}</span></div>`}
 const card=(t,b)=>`<div class="card"><h3>${t}</h3>${b}</div>`;
-const itemBox=(i,extra='')=>`<div class="item r${i.r}" style="--c:${COL[i.r]}">${svg(i.s)}<br>${RAR[i.r]} ${NAMES[i.s]} +${i.plus}<br><b>${SETS[setOf(i)].n} set</b><br>${STAT[i.s]} ${fmt(val(i))}<br>${i.sub} +${i.sv}%<br>${extra}</div>`;
+const itemBox=(i,extra='')=>`<div class="item r${i.r}" style="--c:${COL[i.r]}">${svg(i.s)}<br>${RAR[i.r]} ${i.name||NAMES[i.s]} +${i.plus}<br><b>${SETS[setOf(i)].n} set</b><br>${STAT[i.s]} ${fmt(val(i))}<br>${i.sub} +${i.sv}%${i.sub2?", "+i.sub2+" +"+i.sv2+"%":""}<br>${extra}</div>`;
 const V={
  home(){const ms=new Date().setHours(24,0,0,0)-Date.now(),d=S.daily!==today(),h=hours();
   return card('Quests',quests().map(q=>`<div class="row"><span>${q.t}</span>${btn('quest:'+q.id,'Claim',q.ok,q.ok?'go dot':'')}</div>`).join(''))
