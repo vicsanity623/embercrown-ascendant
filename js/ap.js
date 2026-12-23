@@ -1,0 +1,86 @@
+/* Pass F: AP potions, animated sweep/repeat, loot art grid. */
+(function(){
+const ensureAP=()=>{if(S.apPot==null)S.apPot=3;if(!S.apDay)S.apDay=''};
+const oldHeader=header;
+header=function(){ensureAP();oldHeader();const e=$('top');if(!e)return;
+ e.innerHTML=e.innerHTML.replace(/<span>Stamina (\d+)\/(\d+)<\/span>/,
+  `<button data-a="apmenu" style="font:inherit">AP $1/$2 · Potions ${S.apPot}</button>`)};
+A.apmenu=()=>{ensureAP();const free=S.apDay!==today();
+ modal(`<h3>Action Point</h3><p><b>${S.stam}/${CONFIG.stamina} AP</b> · AP Potions: <b>${S.apPot}</b></p>
+ <p>AP is spent on battles and crafting runs. It recharges over time, or instantly with an AP Potion. Potions come from Patrol rewards (about 3 per hour, up to 36).</p>
+ <div class="bar"><i style="width:${S.stam/CONFIG.stamina*100}%"></i></div>
+ <p>${btn('apuse','Use AP Potion (full refill)',S.apPot>0&&S.stam<CONFIG.stamina,'go')}
+ ${btn('apfree',free?'Free daily refill':'Free refill used today',free&&S.stam<CONFIG.stamina)}
+ ${btn('close','Close')}</p>`)};
+A.apuse=()=>{ensureAP();if(S.apPot>0){S.apPot--;S.stam=CONFIG.stamina;beep(980,.2);toast('AP refilled')}A.close();render()};
+A.apfree=()=>{ensureAP();if(S.apDay!==today()){S.apDay=today();S.stam=CONFIG.stamina;beep(980,.2);toast('Free refill used')}A.close();render()};
+const oldPatrol=A.patrol;
+A.patrol=()=>{ensureAP();const pot=Math.min(36,Math.floor(hours()*3));oldPatrol();if(pot>0){S.apPot+=pot;toast('+'+pot+' AP Potions')}save();render()};
+/* loot art: one drawn icon per material, deterministic shape+color */
+const SHAPES=['M17 3 L29 14 L24 30 L10 30 L5 14 Z','M17 3 Q30 14 26 26 Q17 33 8 26 Q4 14 17 3','M6 28 L14 6 L22 18 L28 8 L28 28 Z','M17 4 a13 13 0 1 0 .1 0 M17 11 a6 6 0 1 0 .1 0','M8 6 h18 v18 h-18 Z M13 11 h8 v8 h-8 Z','M17 3 L21 13 L32 14 L23 21 L26 32 L17 25 L8 32 L11 21 L2 14 L13 13 Z'];
+const HUES=['#ff9a52','#8fe3ff','#a6d977','#e8c87a','#9fb0c8','#c9a8ff','#ff7a9a','#7ae0c8'];
+function matIcon(m){let h=0;for(const ch of m)h=(h*31+ch.charCodeAt(0))>>>0;
+ return `<svg viewBox="0 0 34 34" width="40" height="40"><path d="${SHAPES[h%6]}" fill="${HUES[h%8]}" stroke="#2a1f14" stroke-width="1.5"/><path d="M11 10 l5-4" stroke="rgba(255,255,255,.7)" stroke-width="2.5" stroke-linecap="round"/></svg>`}
+const CUR={gold:['Gold','#f0c94a'],xp:['EXP','#7ae08a'],ore:['Ore','#b8c4d8'],ember:['Embers','#ff8a3a']};
+function lootGrid(t){
+ const cells=[];
+ for(const k in t.w)if(t.w[k])cells.push(`<div class="lootcell">${matIcon(k)}<b>${fmt(t.w[k])}</b><small>${CUR[k]?CUR[k][0]:k}</small></div>`);
+ for(const m in t.got)cells.push(`<div class="lootcell">${matIcon(m)}<b>x${t.got[m]}</b><small>${MATS[m][0]}</small></div>`);
+ for(const x of t.extra)cells.push(`<div class="lootcell">${matIcon(x)}<b></b><small>${x}</small></div>`);
+ return cells.length?`<div class="lootgrid">${cells.join('')}</div>`:'<p>No rewards.</p>';
+}
+const style=document.createElement('style');
+style.textContent='.lootgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:8px;margin:10px 0}.lootcell{background:linear-gradient(180deg,#2b3350,#1a2038);border:2px solid #c9a44a;border-radius:10px;padding:8px 4px;text-align:center;color:#ffe9b0}.lootcell b{display:block;font-size:17px}.lootcell small{color:#cfd6ee;font-size:11px;line-height:1.15;display:block}';
+document.head.append(style);
+/* animated run: knight dashes, progress counts, then loot grid */
+function runAnim(title,total,done){
+ anim++;const id=anim;
+ modal(`<h3>${title}</h3><canvas id="cv" width="420" height="180" style="width:100%;border-radius:10px"></canvas><div id="end"><p id="prog">0/${total}</p></div>`);
+ const cv=$('cv'),c=cv.getContext('2d'),t0=performance.now(),dur=Math.min(2600,700+total*160);
+ (function frame(now){
+  if(id!==anim)return;
+  const p=Math.min(1,(now-t0)/dur),n=Math.floor(p*total);
+  const g=c.createLinearGradient(0,0,0,180);g.addColorStop(0,'#241a33');g.addColorStop(1,'#141021');
+  c.fillStyle=g;c.fillRect(0,0,420,180);
+  c.fillStyle='#3a2c22';c.fillRect(0,138,420,42);
+  c.fillStyle='rgba(255,200,120,.25)';for(let k=0;k<8;k++){const x=((k*70-(now/6)%70)+420)%420;c.fillRect(x,150+(k%3)*9,26,3)}
+  const kx=70+Math.sin(now/90)*6,ky=138-Math.abs(Math.sin(now/110))*10;
+  c.save();c.translate(kx,ky);
+  c.fillStyle='#8a1f2d';c.beginPath();c.moveTo(-10,-52);c.quadraticCurveTo(-30,-18,-24,0);c.lineTo(-4,0);c.closePath();c.fill();
+  c.fillStyle='#3a4356';const lp=Math.sin(now/70)*10;c.fillRect(-10+lp,-22,8,22);c.fillRect(2-lp,-22,8,22);
+  const ag=c.createLinearGradient(-14,-56,14,-20);ag.addColorStop(0,'#d8e2f2');ag.addColorStop(1,'#5a6d8f');
+  c.fillStyle=ag;c.beginPath();c.moveTo(-14,-56);c.lineTo(14,-56);c.lineTo(10,-20);c.lineTo(-10,-20);c.closePath();c.fill();
+  c.fillStyle='#c8d4ea';c.beginPath();c.arc(0,-66,12,Math.PI,0);c.lineTo(12,-56);c.lineTo(-12,-56);c.closePath();c.fill();
+  c.fillStyle='#1a2030';c.fillRect(-8,-62,16,4);
+  c.fillStyle='#e03a3a';c.beginPath();c.moveTo(-2,-78);c.quadraticCurveTo(12,-84,16,-72);c.quadraticCurveTo(6,-74,-2,-72);c.closePath();c.fill();
+  c.save();c.translate(12,-48);c.rotate(Math.sin(now/80)*.9-.4);
+  c.fillStyle='#eef3ff';c.beginPath();c.moveTo(4,-3);c.lineTo(42,-1);c.lineTo(48,1);c.lineTo(42,3);c.lineTo(4,3);c.closePath();c.fill();c.restore();
+  c.restore();
+  for(let k=0;k<3;k++){const mx=420-((now/3+k*150)%520);if(mx<120)continue;
+   c.fillStyle=['#8fbf5a','#c0567a','#5a9fc0'][k];c.beginPath();c.arc(mx,112,20,0,7);c.fill();
+   c.fillStyle='#111';c.fillRect(mx-9,104,6,6);c.fillRect(mx+3,104,6,6)}
+  c.fillStyle='rgba(0,0,0,.6)';c.fillRect(60,162,300,10);
+  c.fillStyle='#f0b94a';c.fillRect(60,162,300*p,10);
+  const pr=$('prog');if(pr)pr.textContent=n+'/'+total+' runs';
+  if(p<1)requestAnimationFrame(frame);else done();
+ })(t0);
+}
+A.sweep=x=>{const n=+x,r=S.realm,h=S.hard,c=count();
+ if(!won(r,n,h)||!canFight(r,n,h)||S.stam<c*CONFIG.stageCost||power()<requiredCP(stageFoes(r,n,h)))return;
+ const t={w:{},got:{},extra:[],wins:c};
+ for(let i=0;i<c;i++){S.stam-=CONFIG.stageCost;tally(t,reward(r,n,h))}
+ save();runAnim('Sweeping '+REALMS[r]+' '+n,c,()=>{
+  const e=$('end');if(e)e.innerHTML=`<h3>Completed x${c}</h3>${lootGrid(t)}${closeBtn}`;
+  fly();beep(900,.3);render()})};
+A.repeat=x=>{const n=+x,r=S.realm,h=S.hard,c=count();
+ if(!canFight(r,n,h)||S.stam<c*CONFIG.stageCost)return;
+ if(!won(r,n,h)){toast('First clear must be fought with Start');return}
+ book();const t={w:{},got:{},extra:[],wins:0};let used=0,lost=false;
+ while(used<c&&S.stam>=CONFIG.stageCost){used++;S.stam-=CONFIG.stageCost;
+  const res=fight(stageFoes(r,n,h));
+  if(res.win){t.wins++;tally(t,reward(r,n,h))}else{lost=true;break}}
+ save();runAnim('Repeating '+REALMS[r]+' '+n,used,()=>{
+  const e=$('end');if(e)e.innerHTML=`<h3>${t.wins} of ${used} runs won${lost?' - stopped at a loss':''}</h3>${lootGrid(t)}${closeBtn}`;
+  if(t.wins)fly();beep(t.wins?900:200,.3);render()})};
+render();
+})();
