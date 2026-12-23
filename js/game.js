@@ -4,10 +4,11 @@ const CONFIG={
  maxLevel:999, growth:1.012,           // power curve per level (big numbers)
  expBase:50, expStep:25,               // EXP to next level = base + lv*step
  levelRefill:false, stamina:120, staminaRegenSec:180, stageCost:5,
- patrolHours:12, patrolGoldPerHour:600, patrolExpPerHour:120,
+ patrolHours:12, patrolGoldPerHour:200, patrolExpPerHour:50,
  hardPower:1.7, hardReward:2,
  craftGold:150, craftOre:5, summonCost:100, pity:30,
- upgradeRate:[100,100,100,90,85,80,70,60,55,50,45,40,35,30,25],
+ upgradeRate:[100,95,90,80,70,60,50,42,35,28,22,17,13,10,8],
+ randomGear:.55, ease:.8, easeStep:.025, bossMult:1.18, wallMult:1.85,
  rarityOdds:[60,27,9,3,1], rarityMult:[1,1.5,2.3,3.5,5.5],
  arenaTries:5
 };
@@ -32,7 +33,7 @@ function toast(t){const e=$('toast');if(!e)return;e.textContent=t;clearTimeout(t
 function shake(){const b=$('view');if(!b)return;b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake')}
 function fly(){if(!document.body.animate)return;for(let i=0;i<8;i++){const p=document.createElement('div');p.className='fly';document.body.append(p);p.style.left='50%';p.style.top='60%';p.animate([{transform:`translate(${R(120)-60}px,${R(80)-40}px)`},{transform:`translate(${-innerWidth/4}px,${-innerHeight*.55}px)`}],{duration:500+i*60,easing:'ease-in'}).onfinish=()=>p.remove()}}
 /* rules */
-const need=()=>CONFIG.expBase+S.lv*CONFIG.expStep, scale=l=>(1+l*.1)*Math.pow(CONFIG.growth,l);
+const need=()=>Math.floor(CONFIG.expBase+Math.min(S.lv,10)*CONFIG.expStep+35*Math.pow(Math.max(0,S.lv-10),1.6)), scale=l=>(1+l*.1)*Math.pow(CONFIG.growth,l);
 function gain(r){if(r.gold)S.gold+=r.gold;if(r.ore)S.ore+=r.ore;if(r.ember)S.ember+=r.ember;if(r.xp){S.xp+=r.xp;let up=0;while(S.lv<CONFIG.maxLevel&&S.xp>=need()){S.xp-=need();S.lv++;S.pts+=3;up++}if(S.lv>=CONFIG.maxLevel)S.xp=0;if(up){if(CONFIG.levelRefill)S.stam=Math.max(S.stam,CONFIG.stamina);toast('Level '+S.lv+'!');[523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,.2),i*90))}}}
 const desc=r=>Object.entries(r).map(([k,v])=>fmt(v)+' '+({xp:'EXP',ember:'embers'}[k]||k)).join(', ');
 function claim(r){gain(r);beep(880,.15);toast('Claimed '+desc(r));fly()}
@@ -45,7 +46,7 @@ function stats(){ensure();const k=scale(S.lv),s={hp:200*k,atk:22*k,def:6*k,spd:1
  for(const a of['hp','atk','def','spd'])s[a]*=1+pct[a]/100;s.crit=Math.min(80,s.crit+pct.crit*.5);return s}
 const power=(s=stats())=>s.hp/8+s.atk*2+s.def*2+s.spd+s.crit*5;
 function makeItem(slot,r){const st=STAT[slot],base={atk:8,hp:60,def:3,crit:4,spd:4}[st],flat=st==='atk'||st==='hp'||st==='def';
- const i={id:S.nid++,s:slot,r,plus:0,v:base*(flat?scale(S.lv):1+S.lv/100)*CONFIG.rarityMult[r]*(.85+Math.random()*.3),sub:['hp','atk','def','spd','crit'][R(5)],sv:(r+1)*(2+R(4))};S.inv.push(i);
+ const i={id:S.nid++,s:slot,r,plus:0,v:CONFIG.randomGear*base*(flat?scale(S.lv):1+S.lv/100)*CONFIG.rarityMult[r]*(.85+Math.random()*.3),sub:['hp','atk','def','spd','crit'][R(5)],sv:(r+1)*(2+R(4))};S.inv.push(i);
  const cur=S.inv.find(x=>x.id===S.eq[slot]);if(!cur||val(i)>val(cur))S.eq[slot]=i.id;return i}
 function roll(min=0){const o=CONFIG.rarityOdds;let x=Math.random()*100,r=0;while(r<4&&x>=o[r]){x-=o[r];r++}return Math.max(min,r)}
 function foe(l,m=1,boss){const k=scale(l)*m*(boss?2:1);return{hp:70*k,atk:10*k,def:2*k,spd:90,crit:5,boss}}
@@ -60,16 +61,16 @@ function show(res,msg){anim++;const id=anim;modal('<canvas id="cv" width="420" h
   const bx=e.me?20:0;c.fillStyle='#f0b94a';c.fillRect(70+bx,110,34,55);c.beginPath();c.arc(87+bx,96,18,0,7);c.fill();c.fillStyle='#dfe8ff';c.fillRect(105+bx,75,7,70);
   const big=res.foes[e.n]&&res.foes[e.n].boss?1.5:1,x=310-(e.me?0:20);c.fillStyle=['#8fbf5a','#c0567a','#5a9fc0'][e.n%3];c.beginPath();c.arc(x,135,32*big,0,7);c.fill();c.fillStyle='#111';c.fillRect(x-16,125,8,8);c.fillRect(x+6,125,8,8);
   [[40,e.hp],[270,e.fh]].forEach(([px,v])=>{c.fillStyle='#000';c.fillRect(px,20,110,10);c.fillStyle='#6fcf4a';c.fillRect(px,20,110*Math.max(0,v),10)});
-  c.fillStyle=e.c?'#ffdd33':'#fff';c.font=`bold ${e.c?30:20}px Georgia`;c.fillText((e.c?'CRIT ':'')+fmt(e.v),e.me?260:60,65)}
+  const wv=res.foes[e.n]&&res.foes[e.n].w;if(wv){c.fillStyle='#fff';c.font='14px Georgia';c.fillText('Wave '+wv+'/3',182,28)}c.fillStyle=e.c?'#ffdd33':'#fff';c.font=`bold ${e.c?30:20}px Georgia`;c.fillText((e.c?'CRIT ':'')+fmt(e.v),e.me?260:60,65)}
   if(i++<res.ev.length){beep(e&&e.c?330:200,.04,'square');setTimeout(step,Math.max(40,Math.min(220,4000/res.ev.length)))}else end()};step()}
 const stageL=(r,n,h)=>r*50+n+(h?20:0);
 function bump(k){S.q.n[k]=(S.q.n[k]||0)+1}
 const DAILYQ=[['win','Win 5 battles',5],['craft','Craft 1 item',1],['up','Try 1 upgrade',1],['patrol','Claim patrol',1]];
-function quests(){const cleared=S.done.flat().reduce((a,b)=>a+b,0),g=(S.main+1)*3;return[{id:'main',t:`Clear ${g} stages (${Math.min(cleared,g)}/${g})`,ok:cleared>=g,r:{ember:80,gold:500*(S.main+1),ore:15}},...DAILYQ.filter(q=>!S.q.got[q[0]]).map(([id,t,n])=>({id,t:`${t} (${Math.min(S.q.n[id]||0,n)}/${n})`,ok:(S.q.n[id]||0)>=n,r:{ember:40,xp:need()>>2,ore:8}}))].sort((a,b)=>b.ok-a.ok).slice(0,3)}
+function quests(){const cleared=S.done.flat().reduce((a,b)=>a+b,0),g=(S.main+1)*3;return[{id:'main',t:`Clear ${g} stages (${Math.min(cleared,g)}/${g})`,ok:cleared>=g,r:{ember:80,gold:500*(S.main+1),ore:15}},...DAILYQ.filter(q=>!S.q.got[q[0]]).map(([id,t,n])=>({id,t:`${t} (${Math.min(S.q.n[id]||0,n)}/${n})`,ok:(S.q.n[id]||0)>=n,r:{ember:25,xp:need()>>3,ore:5}}))].sort((a,b)=>b.ok-a.ok).slice(0,3)}
 const hours=()=>Math.min(CONFIG.patrolHours,(Date.now()-S.patrolT)/36e5);
 const patrolR=()=>{const h=hours(),k=scale(S.lv);return{gold:h*CONFIG.patrolGoldPerHour*k,xp:Math.floor(h*CONFIG.patrolExpPerHour*(1+S.lv*.15)),ore:Math.floor(h*4),ember:Math.floor(h*8)}};
 const tier=()=>S.lv>=400?400:S.lv>=300?300:S.lv>=100?100:1;
-const dailyR=()=>{const m={1:1,100:3,300:7,400:10}[tier()];return{gold:2000*scale(S.lv),ember:200*m,ore:30*m,xp:need()*3}};
+const dailyR=()=>{const m={1:1,100:3,300:7,400:10}[tier()];return{gold:600*scale(S.lv),ember:100*m,ore:15*m,xp:Math.floor(need()*.4)}};
 function tick(){const now=Date.now(),step=CONFIG.staminaRegenSec*1e3,n=Math.floor((now-S.stamT)/step);if(n>0){if(S.stam<CONFIG.stamina)S.stam=Math.min(CONFIG.stamina,S.stam+n);S.stamT+=n*step}if(S.q.day!==today())S.q={day:today(),n:{},got:{},arena:0}}
 /* views */
 const btn=(a,t,on=true,cls='')=>`<button data-a="${a}" class="${cls}" ${on?'':'disabled'}>${t}</button>`;
