@@ -173,7 +173,7 @@ show=function(res,msg){
  const waves=[...new Set(foes.map(f=>f.w||1))].sort();
  /* timeline: intro banner, per wave: walk-in, events paced, banner */
  const steps=[];
- steps.push({type:'banner',text:'STAGE',dur:1100});
+ steps.push({type:'banner',text:(window.__stageLabel||'STAGE').toUpperCase(),dur:1100});
  let curWave=null;
  for(const e of ev){
   const w=foes[e.n]?foes[e.n].w||1:1;
@@ -270,7 +270,11 @@ show=function(res,msg){
   c.fillText(fmt(Math.max(0,heroMax*hh))+' / '+fmt(heroMax),heroX,ground-184);
   c.fillStyle='#ffe9b0';c.font='bold 15px sans-serif';c.textAlign='left';
   c.fillText('Lv '+S.lv+'  Power '+fmt(power()),14,28);
-  c.fillText('STAGE · Wave '+curW+'/'+waves.length,14,h-18);
+  c.fillStyle='rgba(0,0,0,.55)';c.fillRect(14,36,170,10);
+  c.fillStyle='#7ae08a';c.fillRect(15,37,168*Math.min(1,S.xp/need()),8);
+  c.fillStyle='#dff5e2';c.font='bold 9px sans-serif';
+  c.fillText('EXP '+fmt(S.xp)+' / '+fmt(need()),18,44);
+  c.fillText((window.__stageLabel||'Stage')+' · Wave '+curW+'/'+waves.length,14,h-18);
   if(combo>1){c.fillStyle='#ff8a3a';c.font='italic bold 30px sans-serif';c.fillText(combo+' Combo !!!',16,h*.42)}
   /* monsters of current wave */
   const waveFoes=foes.map((f,i)=>({f,i})).filter(x=>(x.f.w||1)===curW);
@@ -320,7 +324,8 @@ show=function(res,msg){
  function finish(){if(finished)return;finished=true;
   const e=wrap.querySelector('#end');if(!e)return;
   if(res.win){const stars=heroHpAt(ev.length-1)>.7?3:heroHpAt(ev.length-1)>.35?2:1;
-   e.innerHTML=`<div style="background:rgba(20,12,28,.92);border:2px solid #c9a44a;border-radius:14px;padding:16px;margin:0 22px">
+   e.innerHTML=`<div style="position:relative;background:linear-gradient(180deg,rgba(38,26,54,.96),rgba(16,10,26,.96));border:2px solid #c9a44a;outline:1px solid rgba(255,233,176,.35);outline-offset:-7px;border-radius:18px;padding:22px 16px 16px;margin:0 22px;box-shadow:0 12px 40px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,233,176,.25)">
+   <div style="position:absolute;top:-17px;left:50%;transform:translateX(-50%);background:linear-gradient(180deg,#3a2a18,#241708);border:2px solid #c9a44a;border-radius:999px;padding:5px 22px;font-family:serif;font-weight:bold;letter-spacing:1px;color:#ffe9b0;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.6)">${window.__stageLabel||'Stage'}</div>
    <div style="font-size:34px;color:#ffd94a">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div>
    <h3 style="margin:4px">${stars===3?'PERFECT':'Victory'}</h3>${window.lootGrid?lootGrid(parseLoot(msg)):'<p>'+msg+'</p>'}
    ${btn('close','Continue',true,'go')}${window.__autoNext?'<p id="autonext" style="color:#ffe9b0">Next stage in 10s - tap Continue to stay</p>':''}</div>`;

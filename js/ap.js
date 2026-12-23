@@ -36,7 +36,7 @@ window.lootGrid=function(t){
  return cells.length?`<div class="lootgrid">${cells.join('')}</div>`:'<p>No rewards.</p>';
 };
 const style=document.createElement('style');
-style.textContent='.lootgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:8px;margin:10px 0}.lootcell{background:linear-gradient(180deg,#2b3350,#1a2038);border:2px solid #c9a44a;border-radius:10px;padding:8px 4px;text-align:center;color:#ffe9b0}.lootcell b{display:block;font-size:17px}.lootcell small{color:#cfd6ee;font-size:11px;line-height:1.15;display:block}';
+style.textContent='.lootgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(74px,92px));justify-content:center;gap:8px;margin:10px 0}.lootcell{background:linear-gradient(180deg,#2b3350,#1a2038);border:2px solid #c9a44a;border-radius:10px;padding:8px 4px;text-align:center;color:#ffe9b0}.lootcell b{display:block;font-size:17px}.lootcell small{color:#cfd6ee;font-size:11px;line-height:1.15;display:block}';
 document.head.append(style);
 /* animated run: knight dashes, progress counts, then loot grid */
 function runAnim(title,total,done){
