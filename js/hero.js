@@ -15,7 +15,7 @@ function knight(){
  const tier=i=>i?Math.min(7,i.r||0):-1;
  const TRIM=['#8a8a8a','#7ac74f','#4aa8e0','#b45ae0','#e05a8a','#e03a3a','#ff8a3a','#ffd94a'];
  const trim=TRIM[Math.max(0,tier(ar))],swordC=w?TRIM[tier(w)]:'#cfd8ea';
- const layers=tier(ar)+1;
+ const layers=Math.max(1,tier(ar)+1);
  const aura=['#8aa0ff','#6fe08a','#5ee0ff','#d08bff','#ffc94a'][Math.min(4,Math.floor(S.lv/100))];
  let cloak='';
  for(let i=layers-1;i>=0;i--){
