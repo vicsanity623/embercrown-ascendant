@@ -257,7 +257,7 @@ show=function(res,msg){
    c.fillStyle=q.crit?'#ffd94a':'#fff2d8';c.fillText(q.text,q.x,q.y-age*56)}
   c.globalAlpha=1;
   if(bubble&&now-bubbleT<1700){c.fillStyle='rgba(255,255,255,.92)';
-   const bw=c.measureText(bubble).width+90;
+   c.font='15px sans-serif';const bw=Math.min(w*.62,c.measureText(bubble).width+36);
    c.beginPath();c.roundRect(heroX+44,ground-268,bw,34,16);c.fill();
    c.fillStyle='#222';c.font='15px sans-serif';c.textAlign='center';c.fillText(bubble,heroX+44+bw/2,ground-246)}
   if(step.type==='banner'){
