@@ -57,7 +57,7 @@ function drawKnight(c,x,y,s,t,atk,hurt){
  c.beginPath();c.moveTo(12,-66);c.lineTo(hx,hy);c.stroke();
  c.save();c.translate(hx,hy);c.rotate(-.06-thrust*.05);
  if(NC_SWORD.complete&&NC_SWORD.naturalWidth){
-  c.save();c.rotate(1.42);c.drawImage(NC_SWORD,-32,-66,64,64);c.restore();
+  c.save();c.rotate(1.02);c.drawImage(NC_SWORD,-32,-66,64,64);c.restore();
  }else{
   c.fillStyle='#eef3ff';c.beginPath();
   c.moveTo(4,-2.6);c.lineTo(46,-1);c.lineTo(56,0);c.lineTo(46,1.6);c.lineTo(4,2.6);c.closePath();c.fill();
@@ -167,8 +167,8 @@ show=function(res,msg){
   window.__stopFire=startFire(wrap,pal,fireI);
  }
  const cv=wrap.querySelector('canvas'),c=cv.getContext('2d');
- let speed=1,skipped=false;
- wrap.querySelector('#fsSpeed').onclick=e=>{speed=speed===1?2:1;e.target.textContent='x'+speed};
+ let speed=window.__speed||1,skipped=false;
+ const spb=wrap.querySelector('#fsSpeed');spb.textContent='x'+speed;spb.onclick=e=>{speed=speed===1?2:1;window.__speed=speed;e.target.textContent='x'+speed};
  const ev=res.ev||[],foes=res.foes||[];
  const waves=[...new Set(foes.map(f=>f.w||1))].sort();
  /* timeline: intro banner, per wave: walk-in, events paced, banner */
@@ -328,15 +328,17 @@ show=function(res,msg){
    <div style="position:absolute;top:-17px;left:50%;transform:translateX(-50%);background:linear-gradient(180deg,#3a2a18,#241708);border:2px solid #c9a44a;border-radius:999px;padding:5px 22px;font-family:serif;font-weight:bold;letter-spacing:1px;color:#ffe9b0;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.6)">${window.__stageLabel||'Stage'}</div>
    <div style="font-size:34px;color:#ffd94a">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div>
    <h3 style="margin:4px">${stars===3?'PERFECT':'Victory'}</h3>${window.lootGrid?lootGrid(parseLoot(msg)):'<p>'+msg+'</p>'}
-   ${btn('close','Continue',true,'go')}${window.__autoNext?'<p id="autonext" style="color:#ffe9b0">Next stage in 10s - tap Continue to stay</p>':''}</div>`;
+   <div style="display:flex;gap:10px;justify-content:center">${btn('close','Main',true)}${window.__autoNext?btn('nextstage','Next Stage',true,'go'):''}</div>${window.__autoNext?'<p id="autonext" style="color:#ffe9b0">Next stage in 10s - tap Main to stay</p>':''}</div>`;
    [523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,.22),i*110));
   }else{wrap.remove();return}
   const close=e.querySelector('[data-a="close"]');
   let autoT=null;
   if(close)close.onclick=()=>{if(autoT)clearInterval(autoT);window.__autoNext=null;wrap.remove();A.close()};
+  const nb=e.querySelector('[data-a="nextstage"]');
+  if(nb)nb.onclick=()=>{if(autoT)clearInterval(autoT);const cb=window.__autoNext;window.__autoNext=null;wrap.remove();if(cb)cb()};
   if(res.win&&window.__autoNext){let left=10;const cb=window.__autoNext;
    autoT=setInterval(()=>{left--;const an=e.querySelector('#autonext');
-    if(an)an.textContent='Next stage in '+left+'s - tap Continue to stay';
+    if(an)an.textContent='Next stage in '+left+'s - tap Main to stay';
     if(left<=0){clearInterval(autoT);window.__autoNext=null;wrap.remove();cb()}},1000)}
  }
  requestAnimationFrame(frame);
