@@ -138,10 +138,10 @@ show=function(res,msg){
  const wrap=document.createElement('div');wrap.id='fsbattle';
  wrap.style.cssText='position:fixed;inset:0;z-index:60;background:#000';
  wrap.innerHTML=`<canvas style="position:relative;z-index:1;width:100%;height:100%;display:block"></canvas>
- <div style="position:absolute;right:14px;bottom:18px;display:flex;gap:10px">
+ <div style="position:absolute;z-index:2;right:14px;bottom:18px;display:flex;gap:10px">
  <button id="fsSpeed" style="width:52px;height:52px;border-radius:50%;background:#2c2138;color:#ffe9b0;border:2px solid #c9a44a;font-size:17px">x1</button>
  <button id="fsSkip" style="width:52px;height:52px;border-radius:50%;background:#2c2138;color:#ffe9b0;border:2px solid #c9a44a">Skip</button></div>
- <div id="end" style="position:absolute;left:0;right:0;bottom:84px;text-align:center;color:#ffe9b0"></div>`;
+ <div id="end" style="position:absolute;z-index:2;left:0;right:0;bottom:84px;text-align:center;color:#ffe9b0"></div>`;
  document.body.append(wrap);
  /* Three.js fire: hellish stages (Hard / late realms) or ultra Kai aura */
  const kai=(S.kais||[]).find(k=>k.id===S.kaiEq);

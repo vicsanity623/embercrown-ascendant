@@ -24,10 +24,10 @@ window.startFire=function(wrap,pal,intensity=1,cyclePal=null){
    float shape=1.-uv.y;
    float flame=shape+(turb-.5)*.85+(turb2-.5)*.35;
    flame=smoothstep(.18,1.05,flame*uI);
-   float core=smoothstep(.55,1.15,flame+shape*.35);
-   vec3 col=mix(uA,uB,flame);col=mix(col,uC,core*core);
+   float core=smoothstep(.78,1.3,flame+shape*.3);
+   vec3 col=mix(uA,uB,flame);col=mix(col,uC,core*core*.55);
    float alpha=flame*(.35+.65*shape);
-   gl_FragColor=vec4(col*alpha*(1.2+uI*1.4),alpha*min(1.,uI+.25));}`;
+   gl_FragColor=vec4(col*alpha*(.85+uI*.8),alpha*min(.92,uI*.8+.15));}`;
   const VERT=`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`;
   const uni={uTime:{value:0},uA:{value:new THREE.Color(pal[0])},uB:{value:new THREE.Color(pal[1])},uC:{value:new THREE.Color(pal[2])},uI:{value:intensity}};
   [[0,-.4,0,11,4.6],[0,-.7,-2.2,14,5.6],[0,-1,-4.5,18,7]].forEach(L=>{
