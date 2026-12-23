@@ -9,8 +9,39 @@ const itemCP=i=>cpWith(i.s,i.id)-cpWith(i.s,0);
 function statsWith(slot,id){const old=S.eq[slot];S.eq[slot]=id;const s=stats();if(old)S.eq[slot]=old;else delete S.eq[slot];return s}
 const grindValue=i=>({ore:(i.r+1)*4+i.plus*2,ember:i.r>1?i.r*5:0});
 const tile=(i,cls='')=>`<button class="item tile r${i.r} ${cls}" style="--c:${COL[i.r]}" data-a="item:${i.id}" aria-label="${itemName(i)}">${svg(i.s)}${i.plus?`<b class="plus">+${i.plus}</b>`:''}${S.eq[i.s]===i.id?'<b class="eq">E</b>':''}</button>`;
-function knight(){const w=S.inv.find(i=>i.id===S.eq.weapon),c=w?COL[w.r]:'#cfd8ea',aura=['#8aa0ff','#6fe08a','#5ee0ff','#d08bff','#ffc94a'][Math.min(4,Math.floor(S.lv/100))];
- return `<svg class="knight" viewBox="0 0 120 150" role="img" aria-label="Your knight"><ellipse cx="60" cy="80" rx="55" ry="68" fill="${aura}" opacity=".22"/><ellipse cx="60" cy="140" rx="40" ry="8" fill="${aura}" opacity=".6"/><g class="bob"><path fill="#a8323a" d="M38 55Q18 100 25 132q18-10 35-6t35 6q7-32-13-77z"/><path fill="#39406e" d="M44 105h13v32H42zm19 0h13l2 32H63z"/><path fill="#aeb9d6" d="M38 58h44l-7 50H45z"/><path fill="#e9b949" d="M45 92h30v7H45zM57 60h6v30h-6z"/><path fill="#cfd8ea" d="M40 44q0-28 20-28t20 28v14l-10 7H50l-10-7z"/><path fill="#161c36" d="M46 40h28v6H64v14h-8V46H46z"/><path fill="#c0392b" d="M57 18q24-20 34 4-18-8-31 2z"/><path fill="${c}" d="M94 20l7 12v60H89V32z"/><path fill="#e9b949" d="M82 90h26v7H82zm10 7h6v14h-6z"/><path fill="#2f5f9a" stroke="#e9b949" stroke-width="3" d="M14 68h34v26q-4 18-17 24-13-6-17-24z"/></g></svg>`}
+function knight(){
+ const eq=slot=>S.inv.find(i=>i.id===S.eq[slot]);
+ const w=eq('weapon'),ar=eq('armor'),rg=eq('ring'),nk=eq('necklace'),bt=eq('belt');
+ const tier=i=>i?Math.min(7,i.r||0):-1;
+ const TRIM=['#8a8a8a','#7ac74f','#4aa8e0','#b45ae0','#e05a8a','#e03a3a','#ff8a3a','#ffd94a'];
+ const trim=TRIM[Math.max(0,tier(ar))],swordC=w?TRIM[tier(w)]:'#cfd8ea';
+ const layers=tier(ar)+1;
+ const aura=['#8aa0ff','#6fe08a','#5ee0ff','#d08bff','#ffc94a'][Math.min(4,Math.floor(S.lv/100))];
+ let cloak='';
+ for(let i=layers-1;i>=0;i--){
+  const ex=i*4,shade=['#8a1f1a','#a02818','#b8352a','#c0392b','#d64541','#e05a4a','#f06a55','#ff7a60'][i]||'#8a1f1a';
+  cloak+=`<path fill="${shade}" d="M60 ${26-i*2} Q${34-ex} 40 ${30-ex} 84 Q${26-ex} 116 ${22-ex} 138 Q40 130 60 134 Q80 130 ${98+ex} 138 Q${94+ex} 116 ${90+ex} 84 Q${86+ex} 40 60 ${26-i*2}Z"/>`;
+  cloak+=`<path fill="none" stroke="${i===0?trim:'#f0b94a'}" stroke-width="2.4" d="M${26-ex} 132 Q60 122 ${94+ex} 132"/>`;
+ }
+ return `<svg class="knight" viewBox="0 0 120 150" role="img" aria-label="Your cloaked hero">
+ <ellipse cx="60" cy="80" rx="55" ry="68" fill="${aura}" opacity=".2"/>
+ <ellipse cx="60" cy="142" rx="40" ry="7" fill="${aura}" opacity=".55"/>
+ <g class="bob">
+ <path fill="none" stroke="#a02818" stroke-width="6" stroke-linecap="round" d="M48 44 Q26 40 10 48 Q-2 54 4 62"/>
+ <path fill="none" stroke="#f0b94a" stroke-width="1.6" d="M48 47 Q26 43 10 51"/>
+ ${cloak}
+ <path fill="rgba(40,6,4,.45)" d="M48 60 Q44 100 40 130 L48 132 Q50 96 52 62Z M72 60 Q76 100 80 130 L72 132 Q70 96 68 62Z"/>
+ ${ar?`<path fill="${trim}" opacity=".9" d="M34 52 Q46 42 60 44 Q74 42 86 52 L82 62 Q60 54 38 62Z"/><circle cx="36" cy="54" r="7" fill="${trim}"/><circle cx="84" cy="54" r="7" fill="${trim}"/>`:''}
+ ${bt?`<path fill="${TRIM[tier(bt)]}" d="M36 96 Q60 104 84 96 L84 104 Q60 112 36 104Z"/><rect x="55" y="98" width="10" height="9" fill="#ffd94a"/>`:''}
+ <path fill="#a02818" d="M44 52 Q40 20 60 16 Q80 20 76 52 Q60 60 44 52Z"/>
+ <ellipse cx="61" cy="38" rx="11" ry="15" fill="#07040a"/>
+ <circle cx="65" cy="36" r="2" fill="#ffe9b0"/>
+ ${nk?`<path fill="none" stroke="#ffd94a" stroke-width="2" d="M50 56 Q60 68 70 56"/><circle cx="60" cy="66" r="4" fill="${TRIM[tier(nk)]}"/>`:''}
+ <path fill="none" stroke="#7a1a14" stroke-width="8" stroke-linecap="round" d="M74 72 L90 84"/>
+ ${rg?`<circle cx="90" cy="84" r="5" fill="none" stroke="${TRIM[tier(rg)]}" stroke-width="3"/>`:''}
+ <path fill="${swordC}" d="M90 82 L114 76 L118 80 L94 88Z"/>
+ <rect x="86" y="78" width="5" height="12" fill="#f0b94a" transform="rotate(18 88 84)"/>
+ </g></svg>`}
 function slotBox(sl){const i=S.inv.find(x=>x.id===S.eq[sl]);return i?tile(i):`<button class="item tile empty" data-a="bag:${sl}" aria-label="Empty ${sl} slot">${svg(sl)}<small>${sl}</small></button>`}
 const oldHero=V.hero;
 V.hero=function(){const s=stats(),old=oldHero().split('<div class="card">');
