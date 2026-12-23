@@ -16,7 +16,7 @@ const isOpen=r=>S.unlocked[r.id]||S.done[0][Math.floor((r.st-1)/50)]>(r.st-1)%50
 const unlockCost=r=>400*(r.t+1)**2, fee=r=>100*(r.t+1)**2, price=(m,t)=>SLOTS.includes(m)?40:60*(t+1)**2;
 const missing=r=>r.need.reduce((a,[m,n])=>a+Math.max(0,n-(S.mats[m]||0))*price(m,r.t),0);
 function range(r){const st=STAT[r.s],base={atk:8,hp:60,def:3,crit:4,spd:4}[st],flat=['atk','hp','def'].includes(st),m=base*(flat?scale(r.st):1+r.st/100)*CONFIG.rarityMult[r.r];return[m*.85,m*1.15]}
-const icon=r=>`<svg viewBox="0 0 34 34" style="color:${TINT[r.t]}"><path d="${ICON[r.s]}"/>${r.t>2?'<path d="M29 24l3 4-3 4-3-4z" fill="currentColor"/>':''}${r.t>5?'<path d="M5 2l3 4-3 4-3-4z" fill="currentColor"/>':''}</svg>`;
+const icon=r=>window.ncGear?ncGear(r.s,r.t,72):`<svg viewBox="0 0 34 34" style="color:${TINT[r.t]}"><path d="${ICON[r.s]}"/>${r.t>2?'<path d="M29 24l3 4-3 4-3-4z" fill="currentColor"/>':''}${r.t>5?'<path d="M5 2l3 4-3 4-3-4z" fill="currentColor"/>':''}</svg>`;
 let slotTab='weapon',pending=null;
 const oldForge=V.forge;
 V.forge=function(){book();if(sub!=='craft')return oldForge();
