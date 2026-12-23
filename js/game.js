@@ -81,7 +81,7 @@ const V={
  home(){const ms=new Date().setHours(24,0,0,0)-Date.now(),d=S.daily!==today(),h=hours();
   return card('Quests',quests().map(q=>`<div class="row"><span>${q.t}</span>${btn('quest:'+q.id,'Claim',q.ok,q.ok?'go dot':'')}</div>`).join(''))
   +card('Daily package, tier LV'+tier(),`<p>${desc(dailyR())}</p>`+(d?btn('daily','CLAIM FREE',true,'go dot'):`Next in ${Math.floor(ms/36e5)}h ${Math.floor(ms/6e4)%60}m`))
-  +card('Patrol rewards',`<p>The higher your level, the higher your rewards.</p><div class="bar"><i style="width:${h/CONFIG.patrolHours*100}%"></i></div><p>${h.toFixed(2)} of ${CONFIG.patrolHours}h: ${desc(patrolR())}</p>`+btn('patrol','CLAIM',h>.02,'go'))},
+  +card('Patrol rewards',`<p>The higher your level, the higher your rewards.</p><div class="bar"><i style="width:${h/CONFIG.patrolHours*100}%"></i></div><p>${h.toFixed(2)} of ${CONFIG.patrolHours}h: ${desc(patrolR())}, ${Math.min(36,Math.floor(h*3))} AP Potions</p>`+btn('patrol','CLAIM',h>.02,'go'))},
  map(){const r=S.realm,h=S.hard,done=S.done[h][r];let b='';for(let n=1;n<=50;n++)b+=btn('stage:'+n,n+(n%3?'':' Boss'),n<=done+1,n===done+1?'go':'');
   return `<div class="row">${REALMS.map((x,i)=>btn('realm:'+i,ROMAN[i],i===0||S.done[0][i-1]>=20,i===r?'go':'')).join('')}</div>`+card(REALMS[r],btn('hard',h?'Hard':'Normal')+` Cleared ${done}/50. Clear 20 to open the next realm.<div class="grid">${b}</div>`)},
  forge(){const tabs=['craft','upgrade','summon','rune','grind','synthesis'].map(x=>btn('sub:'+x,x[0].toUpperCase()+x.slice(1),true,x===sub?'go':'')).join('');let b='';

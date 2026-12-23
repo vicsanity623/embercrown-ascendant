@@ -3,8 +3,8 @@
 const ensureAP=()=>{if(S.apPot==null)S.apPot=3;if(!S.apDay)S.apDay=''};
 const oldHeader=header;
 header=function(){ensureAP();oldHeader();const e=$('top');if(!e)return;
- e.innerHTML=e.innerHTML.replace(/<span>Stamina (\d+)\/(\d+)<\/span>/,
-  `<button data-a="apmenu" style="font:inherit">AP $1/$2 · Potions ${S.apPot}</button>`)};
+ e.innerHTML=e.innerHTML.replace(/<span class="pill" title="stam">([\s\S]*?)<\/span>/,
+  `<button class="pill" data-a="apmenu" title="Action Point - tap to refill">$1 · Potions ${S.apPot}</button>`)};
 A.apmenu=()=>{ensureAP();const free=S.apDay!==today();
  modal(`<h3>Action Point</h3><p><b>${S.stam}/${CONFIG.stamina} AP</b> · AP Potions: <b>${S.apPot}</b></p>
  <p>AP is spent on battles and crafting runs. It recharges over time, or instantly with an AP Potion. Potions come from Patrol rewards (about 3 per hour, up to 36).</p>

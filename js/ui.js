@@ -21,7 +21,7 @@ V.home=function(){return `<div class="quests">${quests().map(q=>`<button data-a=
  +spot('win:arena',73,35,'Arena',CONFIG.arenaTries>S.q.arena)+spot('win:forge',24,80,'Workshop',S.ore>=CONFIG.craftOre&&S.gold>=craftCost())+spot('win:shop',78,88,'Shop',S.daily!==today())+spot('win:patrol',25,99,'Patrol',hours()>=1)+'</div>'};
 let open='';
 function panel(){const h=hours();return open==='shop'?`<h3>Daily package, tier LV${tier()}</h3><p>${desc(dailyR())}</p>${S.daily!==today()?btn('daily','CLAIM FREE',true,'go'):'<p>Claimed. A new package arrives at midnight.</p>'}`
- :`<h3>Patrol rewards</h3><p>The higher your level, the higher your rewards.</p><div class="bar"><i style="width:${h/CONFIG.patrolHours*100}%"></i></div><p>${h.toFixed(2)} of ${CONFIG.patrolHours}h: ${desc(patrolR())}</p>${btn('patrol','CLAIM',h>.02,'go')}`}
+ :`<h3>Patrol rewards</h3><p>The higher your level, the higher your rewards.</p><div class="bar"><i style="width:${h/CONFIG.patrolHours*100}%"></i></div><p>${h.toFixed(2)} of ${CONFIG.patrolHours}h: ${desc(patrolR())}, ${Math.min(36,Math.floor(h*3))} AP Potions</p>${btn('patrol','CLAIM',h>.02,'go')}`}
 A.win=k=>{if(k==='arena'||k==='forge'){tab=k;return}open=k;modal(panel()+' '+btn('close','Close'))};
 for(const k of['daily','patrol']){const f=A[k];A[k]=x=>{f(x);modal(panel()+' '+btn('close','Close'))}}
 const baseRender=render;
