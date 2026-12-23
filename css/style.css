@@ -89,3 +89,10 @@ img,svg,canvas{max-width:100%}
  nav{max-width:1100px;margin:0 auto}
  .card{max-width:min(94vw,640px)}
 }
+/* scene fills width, hotspots track it */
+.scene{width:100%;margin:10px 0 18px}
+.scene>svg{width:100%;height:auto;aspect-ratio:auto;max-height:none;display:block}
+@media (orientation:landscape){
+ .scene{max-width:860px;margin:10px auto 14px}
+ .scene>svg{aspect-ratio:auto;max-height:none}
+}
