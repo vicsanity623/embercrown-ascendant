@@ -102,3 +102,5 @@ nav{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 8px)}
 body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
 /* nav solid above village fire */
 nav{position:relative;z-index:20;background:#0d1120}
+nav{z-index:30!important;background:#0d1120!important}
+nav button{background:linear-gradient(#2a3560,#1a2140)!important;opacity:1!important}
