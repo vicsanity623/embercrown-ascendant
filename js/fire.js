@@ -71,9 +71,9 @@ window.startFire=function(wrap,pal,intensity=1,cyclePal=null){
   if(onVillage&&!strip){
    strip=document.createElement('div');
    const navH=nav?nav.offsetHeight:84;
-   strip.style.cssText=`position:fixed;left:0;right:0;bottom:${navH-14}px;height:190px;z-index:5;pointer-events:none;opacity:.92`;
+   strip.style.cssText=`position:fixed;left:0;right:0;bottom:${navH-36}px;height:360px;z-index:5;pointer-events:none;opacity:.92`;
    document.body.append(strip);
-   stop=startFire(strip,[0xff3d00,0xff9100,0xfff3b0],.5,[0x00695c,0x26c6da,0xe0f7fa]);
+   stop=startFire(strip,[0xff3d00,0xff9100,0xfff3b0],1.05,[0x00695c,0x26c6da,0xe0f7fa]);
   }else if(!onVillage&&strip){
    if(stop)stop();strip.remove();strip=null;stop=null;
   }
