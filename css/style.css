@@ -115,3 +115,4 @@ header{position:fixed;top:0;left:0;right:0;z-index:40;background:#0d1120;border-
 #nav{z-index:40!important;background:#0d1120!important;box-shadow:0 60px 0 60px #05070f}
 #nav button{background:linear-gradient(#2a3560,#1a2140)!important;opacity:1!important}
 @media (orientation:landscape){#view{padding-top:96px}}
+#top{position:fixed!important;top:0;left:0;right:0;z-index:45;background:#0d1120;border-bottom:2px solid var(--gold)}
