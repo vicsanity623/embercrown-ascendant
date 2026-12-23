@@ -3,6 +3,8 @@
 const PAL=[['#0e2a2e','#1e5a5e','#6ae0d8'],['#14261e','#2e5a3a','#7fe0a8'],['#1c2a3a','#33506b','#8fd0ff'],['#2a1e2e','#4a3566','#c9a8ff'],['#1a2433','#33506b','#8fd0ff'],['#26261a','#55552e','#ffe27a'],['#241a2e','#453257','#e8d8ff'],['#101820','#1f3a4a','#6ae0d8'],['#33120f','#5c2418','#ffb03a']];
 const LINES=['I can do this!','Let\'s go!','I\'ll crush you!','Success!'];
 const MLINES=['Ugh!','Groan..','Who\'s that?!','Do you think I\'ll defeat?!'];
+const NC_SWORD=new Image();NC_SWORD.crossOrigin='anonymous';
+NC_SWORD.src='https://raw.githubusercontent.com/planetarium/NineChronicles/development/nekoyume/Assets/Resources/UI/Icons/Item/13100000.png';
 function drawKnight(c,x,y,s,t,atk,hurt){
  /* Journey-style cloaked being: red cloak, void hood, gold trim, scarf, stab thrust */
  c.save();c.translate(x,y+Math.sin(t/420)*2.5*s);c.scale(s,s);
@@ -54,9 +56,13 @@ function drawKnight(c,x,y,s,t,atk,hurt){
  c.strokeStyle='#7a1a14';c.lineWidth=9;c.lineCap='round';
  c.beginPath();c.moveTo(12,-66);c.lineTo(hx,hy);c.stroke();
  c.save();c.translate(hx,hy);c.rotate(-.06-thrust*.05);
- c.fillStyle='#eef3ff';c.beginPath();
- c.moveTo(4,-2.6);c.lineTo(46,-1);c.lineTo(56,0);c.lineTo(46,1.6);c.lineTo(4,2.6);c.closePath();c.fill();
- c.fillStyle='#f0b94a';c.fillRect(0,-6,4.5,12);
+ if(NC_SWORD.complete&&NC_SWORD.naturalWidth){
+  c.save();c.rotate(-.72);c.drawImage(NC_SWORD,-14,-58,64,64);c.restore();
+ }else{
+  c.fillStyle='#eef3ff';c.beginPath();
+  c.moveTo(4,-2.6);c.lineTo(46,-1);c.lineTo(56,0);c.lineTo(46,1.6);c.lineTo(4,2.6);c.closePath();c.fill();
+  c.fillStyle='#f0b94a';c.fillRect(0,-6,4.5,12);
+ }
  if(thrust>.55){c.strokeStyle='rgba(255,240,190,'+((thrust-.55)*1.6)+')';c.lineWidth=2.4;
   c.beginPath();c.moveTo(56,0);c.lineTo(78,0);c.stroke()}
  c.restore();
