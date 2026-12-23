@@ -116,7 +116,7 @@ const A={
  craft:s=>{const c=craftCost();if(S.ore<CONFIG.craftOre||S.gold<c)return;S.ore-=CONFIG.craftOre;S.gold-=c;bump('craft');beep(440,.2);reveal(makeItem(s,roll()))},
  summon:t=>{if(S.ember<CONFIG.summonCost)return;S.ember-=CONFIG.summonCost;S.pity++;beep(660,.3);const r=roll(S.pity>=CONFIG.pity?2:0);if(r>=2)S.pity=0;if(t==='gear')return reveal(makeItem(SLOTS[R(5)],r));const n=R(PETS.length);S.pets[n]=(S.pets[n]||0)+1+r;modal(`<h3>${PETS[n][0]}</h3><p>Now level ${S.pets[n]}.</p>${closeBtn}`)},
  up:id=>{const i=S.inv.find(i=>i.id===+id);if(!i||i.plus>=15||S.gold<upCost(i))return;S.gold-=upCost(i);bump('up');if(Math.random()*100<CONFIG.upgradeRate[i.plus]){i.plus++;toast('Success +'+i.plus);beep(990,.2)}else{toast('Failed, level kept');beep(160,.2)}},
- grind:id=>{const i=S.inv.find(i=>i.id===+id);if(!i||S.eq[i.s]===i.id)return;S.ore+=(i.r+1)*4+i.plus*2;remove([i.id]);beep(250)},
+ grind:id=>{const i=S.inv.find(i=>i.id===+id);if(!i||S.eq[i.s]===i.id)return;S.ore+=(i.r+1)*4+i.plus*2;S.ember+=i.r>1?i.r*5:0;remove([i.id]);beep(250)},
  grindall:()=>S.inv.filter(i=>i.r<2&&S.eq[i.s]!==i.id).forEach(i=>A.grind(i.id)),
  syn:r=>{const p=spare(+r).slice(0,3);if(p.length<3)return;remove(p.map(i=>i.id));reveal(makeItem(p[0].s,+r+1))},
  equip:id=>{const i=S.inv.find(i=>i.id===+id);if(i)S.eq[i.s]=i.id},

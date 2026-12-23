@@ -43,3 +43,16 @@ canvas,textarea{width:100%}textarea{height:100px}
 @keyframes rise{from{transform:translateY(0);opacity:1}to{transform:translateY(-220px);opacity:0}}
 @keyframes spin{to{--a:360deg}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.tabs{display:flex;gap:4px}.tabs button{flex:1;padding:2px;min-width:0}.tabs svg{width:24px;height:24px}
+.bag{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px;max-height:184px;overflow:auto;margin-top:8px;padding:6px;background:#1a1410;border-radius:6px}.bag p{grid-column:1/-1;color:#f4e8cc}
+button.tile{width:100%;aspect-ratio:1;min-height:0;padding:2px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:3px solid var(--c,#666);overflow:visible;animation:none}
+.tile.pick{outline:3px solid #6fff4a}.tile.empty{opacity:.6}
+.plus,.eq{position:absolute;font-size:11px}.plus{right:2px;bottom:0;color:#ffd45e}.eq{left:0;top:0;background:#2b8fd6;border-radius:4px;padding:0 3px}
+.stage{position:relative;display:grid;grid-template-columns:58px 1fr 58px;gap:6px;align-items:center;background:radial-gradient(#3a2a55,#120f22);border:2px solid var(--gold);border-radius:10px;padding:8px}
+.col{display:flex;flex-direction:column;gap:8px}.knight{width:100%;height:230px;stroke:none}.bob{animation:bob 2s ease-in-out infinite alternate}@keyframes bob{to{transform:translateY(-4px)}}
+.socks{grid-column:1/-1;display:flex;gap:6px;justify-content:center}.socks .tile{width:48px;--c:#7a622e}.socks small{font-size:9px}
+.cpban{position:absolute;left:-2px;right:-2px;top:55%;text-align:center;padding:10px 0;font:bold 20px Georgia;background:linear-gradient(90deg,transparent,#5a1520 20%,#5a1520 80%,transparent);pointer-events:none;animation:pop .25s}
+.cp{font-size:24px;font-weight:bold;color:#c25a12;margin:2px 0}.line{border-bottom:1px solid #8a5d1444;padding:3px 0}
+.up{color:#3fbf2a}.down{color:#e0352b}
+.dhead{display:flex;gap:10px;align-items:center;background:#1c1528;color:#f4e8cc;border-bottom:4px solid;border-radius:6px;padding:10px}.dhead svg{width:56px;height:56px}.dhead .cp{color:#ffa53a;font-size:20px}
+.stars i{display:inline-block;width:11px;height:11px;margin-left:3px;transform:rotate(45deg);border:1px solid #8a5d14}.stars i.on{background:#e9a520}
