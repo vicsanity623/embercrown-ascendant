@@ -110,7 +110,7 @@ show=function(res,msg){
  const cv=wrap.querySelector('canvas'),c=cv.getContext('2d');
  let speed=1,skipped=false;
  wrap.querySelector('#fsSpeed').onclick=e=>{speed=speed===1?2:1;e.target.textContent='x'+speed};
- wrap.querySelector('#fsSkip').onclick=()=>{if(show.skip)show.skip();skipped=true};
+ wrap.querySelector('#fsSkip').onclick=()=>{if(show.skip)show.skip();skipped=true;parts.length=0;nums.length=0;bubble=null;si=steps.length-1;stepStart=performance.now()-99999};
  const ev=res.ev||[],foes=res.foes||[];
  const waves=[...new Set(foes.map(f=>f.w||1))].sort();
  /* timeline: intro banner, per wave: walk-in, events paced, banner */
@@ -229,7 +229,7 @@ show=function(res,msg){
    c.beginPath();c.roundRect(-150,-30,300,60,10);c.fill();c.stroke();
    c.fillStyle='#ffe9b0';c.font='bold 30px serif';c.textAlign='center';c.fillText(step.text,0,11);c.restore();
   }
-  if(si<steps.length-1||p<1)requestAnimationFrame(frame);
+  if(!finished&&(si<steps.length-1||p<1))requestAnimationFrame(frame);
  }
  let finished=false;
  function finish(){if(finished)return;finished=true;
@@ -240,7 +240,7 @@ show=function(res,msg){
    <h3 style="margin:4px">${stars===3?'PERFECT':'Victory'}</h3><p>${msg}</p>
    ${btn('close','Continue',true,'go')}</div>`;
    [523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,.22),i*110));
-  }else e.innerHTML=`<div style="background:rgba(20,12,28,.92);border:2px solid #8a3a3a;border-radius:14px;padding:16px;margin:0 22px"><h3>Defeated</h3>${btn('close','Continue',true,'go')}</div>`;
+  }else{wrap.remove();return}
   const close=e.querySelector('[data-a="close"]');
   if(close)close.onclick=()=>{wrap.remove();A.close()};
  }
