@@ -22,13 +22,13 @@ const HUES=['#ff9a52','#8fe3ff','#a6d977','#e8c87a','#9fb0c8','#c9a8ff','#ff7a9a
 function matIcon(m){let h=0;for(const ch of m)h=(h*31+ch.charCodeAt(0))>>>0;
  return `<svg viewBox="0 0 34 34" width="40" height="40"><path d="${SHAPES[h%6]}" fill="${HUES[h%8]}" stroke="#2a1f14" stroke-width="1.5"/><path d="M11 10 l5-4" stroke="rgba(255,255,255,.7)" stroke-width="2.5" stroke-linecap="round"/></svg>`}
 const CUR={gold:['Gold','#f0c94a'],xp:['EXP','#7ae08a'],ore:['Ore','#b8c4d8'],ember:['Embers','#ff8a3a']};
-function lootGrid(t){
+window.lootGrid=function(t){
  const cells=[];
  for(const k in t.w)if(t.w[k])cells.push(`<div class="lootcell">${matIcon(k)}<b>${fmt(t.w[k])}</b><small>${CUR[k]?CUR[k][0]:k}</small></div>`);
  for(const m in t.got)cells.push(`<div class="lootcell">${matIcon(m)}<b>x${t.got[m]}</b><small>${MATS[m][0]}</small></div>`);
  for(const x of t.extra)cells.push(`<div class="lootcell">${matIcon(x)}<b></b><small>${x}</small></div>`);
  return cells.length?`<div class="lootgrid">${cells.join('')}</div>`:'<p>No rewards.</p>';
-}
+};
 const style=document.createElement('style');
 style.textContent='.lootgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:8px;margin:10px 0}.lootcell{background:linear-gradient(180deg,#2b3350,#1a2038);border:2px solid #c9a44a;border-radius:10px;padding:8px 4px;text-align:center;color:#ffe9b0}.lootcell b{display:block;font-size:17px}.lootcell small{color:#cfd6ee;font-size:11px;line-height:1.15;display:block}';
 document.head.append(style);

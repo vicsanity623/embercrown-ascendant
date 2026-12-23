@@ -140,7 +140,7 @@ show=function(res,msg){
  wrap.innerHTML=`<canvas style="position:relative;z-index:1;width:100%;height:100%;display:block"></canvas>
  <div style="position:absolute;z-index:2;right:14px;bottom:18px;display:flex;gap:10px">
  <button id="fsSpeed" style="width:52px;height:52px;border-radius:50%;background:#2c2138;color:#ffe9b0;border:2px solid #c9a44a;font-size:17px">x1</button>
- <button id="fsSkip" style="width:52px;height:52px;border-radius:50%;background:#2c2138;color:#ffe9b0;border:2px solid #c9a44a">Skip</button></div>
+</div>
  <div id="end" style="position:absolute;z-index:2;left:0;right:0;bottom:84px;text-align:center;color:#ffe9b0"></div>`;
  document.body.append(wrap);
  /* Three.js fire: hellish stages (Hard / late realms) or ultra Kai aura */
@@ -163,7 +163,6 @@ show=function(res,msg){
  const cv=wrap.querySelector('canvas'),c=cv.getContext('2d');
  let speed=1,skipped=false;
  wrap.querySelector('#fsSpeed').onclick=e=>{speed=speed===1?2:1;e.target.textContent='x'+speed};
- wrap.querySelector('#fsSkip').onclick=()=>{if(show.skip)show.skip();skipped=true;parts.length=0;nums.length=0;bubble=null;si=steps.length-1;stepStart=performance.now()-99999};
  const ev=res.ev||[],foes=res.foes||[];
  const waves=[...new Set(foes.map(f=>f.w||1))].sort();
  /* timeline: intro banner, per wave: walk-in, events paced, banner */
@@ -304,12 +303,20 @@ show=function(res,msg){
   if(!finished&&(si<steps.length-1||p<1))requestAnimationFrame(frame);
  }
  let finished=false;
+ function parseLoot(m){const t={w:{},got:{},extra:[]};
+  for(const part of String(m).split(', ')){const p=part.trim();if(!p)continue;
+   let mm=p.match(/^([\d.]+[KMB]?) (gold|EXP|ore|embers?)$/i);
+   if(mm){t.w[{gold:'gold',exp:'xp',ore:'ore',ember:'ember',embers:'ember'}[mm[2].toLowerCase()]]=mm[1];continue}
+   mm=p.match(/^(.+) x(\d+)$/);
+   if(mm){const key=Object.keys(MATS).find(k=>MATS[k][0]===mm[1]);if(key){t.got[key]=+mm[2];continue}}
+   t.extra.push(p)}
+  return t}
  function finish(){if(finished)return;finished=true;
   const e=wrap.querySelector('#end');if(!e)return;
   if(res.win){const stars=heroHpAt(ev.length-1)>.7?3:heroHpAt(ev.length-1)>.35?2:1;
    e.innerHTML=`<div style="background:rgba(20,12,28,.92);border:2px solid #c9a44a;border-radius:14px;padding:16px;margin:0 22px">
    <div style="font-size:34px;color:#ffd94a">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div>
-   <h3 style="margin:4px">${stars===3?'PERFECT':'Victory'}</h3><p>${msg}</p>
+   <h3 style="margin:4px">${stars===3?'PERFECT':'Victory'}</h3>${window.lootGrid?lootGrid(parseLoot(msg)):'<p>'+msg+'</p>'}
    ${btn('close','Continue',true,'go')}${window.__autoNext?'<p id="autonext" style="color:#ffe9b0">Next stage in 10s - tap Continue to stay</p>':''}</div>`;
    [523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,.22),i*110));
   }else{wrap.remove();return}
