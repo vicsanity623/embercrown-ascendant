@@ -152,7 +152,7 @@ function board(){const frac=Math.min(1,((Date.now()/864e5+3)%7+1)/7),b=S.wb.base
 function rollWeek(){const w=week();if(S.wb.week===w)return;if(S.wb.week&&S.wb.total){const place=RIVALS.filter(([n,k],j)=>(S.wb.base||1)*k*(.8+((S.wb.week*7+j*13)%9)/20)>S.wb.total).length+1;const prize=(8-place)*100;S.ember+=prize;setTimeout(()=>toast('World boss rank '+place+': +'+prize+' embers'),300)}
  S.wb={week:w,base:0,total:0,day:'',tries:0}}
 const triesLeft=()=>3-(S.wb.day===today()?S.wb.tries:0);
-function bossView(){if(!S.wb.base)S.wb.base=stats().atk*40;return card('World boss: '+BOSS[S.wb.week%4],`<p>${triesLeft()} attacks left today. Rank pays embers when the week ends.</p>`+btn('boss','Attack',triesLeft()>0,'go')+'<ol>'+board().map(([n,d])=>`<li>${n==='You'?'<b>You</b>':n}: ${fmt(d)}</li>`).join('')+'</ol>')}
+function bossView(){if(!S.wb.base)S.wb.base=stats().atk*10;return card('World boss: '+BOSS[S.wb.week%4],`<p>${triesLeft()} attacks left today. Rank pays embers when the week ends.</p>`+btn('boss','Attack',triesLeft()>0,'go')+'<ol>'+board().map(([n,d])=>`<li>${n==='You'?'<b>You</b>':n}: ${fmt(d)}</li>`).join('')+'</ol>')}
 A.boss=()=>{if(triesLeft()<=0)return;if(S.wb.day!==today()){S.wb.day=today();S.wb.tries=0}S.wb.tries++;const h=stats();
  const res=fight([{hp:1e300,atk:0,def:2*scale(S.lv),spd:90,crit:0,boss:true}]);const dmg=res.ev.reduce((a,e)=>a+(e.me?e.v:0),0);res.win=true;
  if(!S.wb.base)S.wb.base=h.atk*40;S.wb.total+=dmg;const w={gold:800*scale(S.lv),ember:60};gain(w);bump('win');show(res,'You dealt '+fmt(dmg)+' damage. '+desc(w)+'. '+dropRune(S.lv))};
