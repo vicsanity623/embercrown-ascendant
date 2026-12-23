@@ -66,3 +66,11 @@ A.shopclaim=i=>{const m=MILES[+i];if(!m||S.lv<m.lv||S['shopDay'+i]===today())ret
 A.daily=()=>{toast('Daily packages moved to Shop milestones (Lv 100 / 250 / 400)')};
 render();
 })();
+
+/* grind Kai for embers, rarity-scaled */
+const kaiEmbers=k=>Math.round([3,8,20,50,120,280,650][k.r]);
+A.kaigrind=id=>{ensureKai();const k=S.kais.find(x=>x.id===+id);
+ if(!k||S.kaiEq===k.id)return toast('Unequip that Kai first');
+ confirmBox('Grind '+KSETS[k.set].n+' Kai','<p>'+KRAR[k.r]+' Kai destroyed for <b>'+kaiEmbers(k)+' embers</b>.</p>','Grind',
+ ()=>{S.kais=S.kais.filter(x=>x.id!==k.id);S.ember+=kaiEmbers(k);
+  toast('+'+kaiEmbers(k)+' embers');save();render()})};

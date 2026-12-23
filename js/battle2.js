@@ -239,6 +239,23 @@ show=function(res,msg){
   const intensity=Math.min(1,Math.log10(1+(typeof power==='function'?power():215))/5);
   const dash=heroAtk>0?Math.sin(Math.min(1,heroAtk*1.15)*Math.PI)*w*(.22+intensity*.16):0;
   const heroHurt=step.type==='ev'&&!step.e.me&&p<.5;
+  /* extravagant Kai aura */
+  const _kai=(S.kais||[]).find(k=>k.id===S.kaiEq);
+  if(_kai){const KC=['#ff7a2a','#4fc3f7','#9ccc65','#ba68c8','#b0bec5','#b45ae0'][_kai.set%6];
+   const inten=.55+_kai.r*.22,ax=heroX+dash,ay=ground-84;
+   c.save();c.globalCompositeOperation='lighter';
+   for(let ring=0;ring<3;ring++){c.strokeStyle=KC;c.globalAlpha=.5-ring*.13;
+    c.lineWidth=3-ring*.6;c.beginPath();
+    c.ellipse(ax,ground-4,64*inten+ring*16+Math.sin(now/300+ring)*5,15*inten+ring*4,0,0,7);c.stroke()}
+   for(let i=0;i<26;i++){const ph=(now/900+i/26)%1;
+    const px=ax+Math.sin(i*2.4+now/500)*(34+ph*30)*inten;
+    const py=ground-ph*190*inten;
+    c.globalAlpha=(1-ph)*.85;c.fillStyle=KC;
+    c.beginPath();c.arc(px,py,2.6-ph*1.4,0,7);c.fill()}
+   const ag2=c.createRadialGradient(ax,ay,4,ax,ay,120*inten);
+   ag2.addColorStop(0,KC+'55');ag2.addColorStop(1,'transparent');
+   c.globalAlpha=.8;c.fillStyle=ag2;c.beginPath();c.arc(ax,ay,120*inten,0,7);c.fill();
+   c.restore()}
   drawKnight(c,heroX+dash,ground,Math.min(1.75,w/260),now,heroAtk,heroHurt);
   /* hero HP */
   const hh=heroHpAt(ei);
@@ -293,11 +310,16 @@ show=function(res,msg){
    e.innerHTML=`<div style="background:rgba(20,12,28,.92);border:2px solid #c9a44a;border-radius:14px;padding:16px;margin:0 22px">
    <div style="font-size:34px;color:#ffd94a">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div>
    <h3 style="margin:4px">${stars===3?'PERFECT':'Victory'}</h3><p>${msg}</p>
-   ${btn('close','Continue',true,'go')}</div>`;
+   ${btn('close','Continue',true,'go')}${window.__autoNext?'<p id="autonext" style="color:#ffe9b0">Next stage in 10s - tap Continue to stay</p>':''}</div>`;
    [523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,.22),i*110));
   }else{wrap.remove();return}
   const close=e.querySelector('[data-a="close"]');
-  if(close)close.onclick=()=>{wrap.remove();A.close()};
+  let autoT=null;
+  if(close)close.onclick=()=>{if(autoT)clearInterval(autoT);window.__autoNext=null;wrap.remove();A.close()};
+  if(res.win&&window.__autoNext){let left=10;const cb=window.__autoNext;
+   autoT=setInterval(()=>{left--;const an=e.querySelector('#autonext');
+    if(an)an.textContent='Next stage in '+left+'s - tap Continue to stay';
+    if(left<=0){clearInterval(autoT);window.__autoNext=null;wrap.remove();cb()}},1000)}
  }
  requestAnimationFrame(frame);
 };

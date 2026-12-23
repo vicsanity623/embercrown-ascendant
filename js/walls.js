@@ -41,7 +41,7 @@ function battle(r,n,h,done){const old=won(r,n,h);S.stam-=CONFIG.stageCost;const 
  noSkip=!old;show(res,o?lootText(o.w,o.got,o.extra):'');const id=anim;if(noSkip){const e=$('end');if(e)e.innerHTML='<small>First clear: watch all 3 waves.</small>'}
  const wait=()=>{const e=$('end');if(!e||id!==anim)return;if(!e.querySelector('h3'))return void setTimeout(wait,100);noSkip=false;done(res,o,wave,e);render()};setTimeout(wait,100)}
 const defeat=(res,wave)=>`<h3>Defeated at wave ${wave} of 3</h3><p>CP ${fmt(power())}, about ${fmt(requiredCP(res.foes))} required.</p>${advice()}`;
-A.fight=x=>{const n=+x,r=S.realm,h=S.hard;if(!canFight(r,n,h)||S.stam<CONFIG.stageCost)return;book();battle(r,n,h,(res,o,wave,e)=>{if(!res.win)e.innerHTML=defeat(res,wave)+closeBtn})};
+A.fight=x=>{const n=+x,r=S.realm,h=S.hard;if(!canFight(r,n,h)||S.stam<CONFIG.stageCost)return;book();window.__autoNext=(n<50&&S.stam>=CONFIG.stageCost*2)?()=>A.fight(n+1):null;battle(r,n,h,(res,o,wave,e)=>{if(!res.win)e.innerHTML=defeat(res,wave)+closeBtn})};
 let stopRuns=false;A.stoprep=()=>{stopRuns=true;toast('Stopping after this run')};
 A.repeat=x=>{const n=+x,r=S.realm,h=S.hard,c=count();if(!canFight(r,n,h)||S.stam<c*CONFIG.stageCost)return;book();stopRuns=false;const t={w:{},got:{},extra:[],wins:0};let used=0;
  const next=()=>{used++;battle(r,n,h,(res,o,wave,e)=>{if(o){t.wins++;tally(t,o)}const more=res.win&&!stopRuns&&used<c&&S.stam>=CONFIG.stageCost;
