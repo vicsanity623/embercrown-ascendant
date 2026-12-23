@@ -148,6 +148,7 @@ show=function(res,msg){
    }
    if(step.type==='end'){finish()}
   }
+  if(step.type==='end'&&p>=1)finish();
   const ei=evIndexAt(si);
   const curW=step.wave||(ei>=0&&foes[ev[ei].n]?foes[ev[ei].n].w||1:1);
   const pal=PAL[S.realm%9];
