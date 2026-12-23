@@ -21,7 +21,7 @@ const PETS=[['Sootling','atk'],['Mossback','hp'],['Glimmoth','crit'],['Pebblet',
 const ICON={weapon:'M6 28L24 4l6-1-1 6L11 31M5 22l10 10',armor:'M8 6l9 4 9-4 4 9-5 3v13H9V18l-5-3z',ring:'M17 12a10 10 0 1 0 .1 0M13 8l4-5 4 5-4 4z',necklace:'M5 4q2 20 12 20T29 4M17 24l-4 4 4 5 4-5z',belt:'M2 12h30v10H2zM12 9h10v16H12z'};
 const $=id=>document.getElementById(id),R=n=>Math.floor(Math.random()*n),today=()=>new Date().toDateString();
 const fmt=n=>{n=Math.floor(n);const u=['','K','M','B','T','Q'];let i=0;while(n>=1000&&i<5){n/=1000;i++}return i?n.toFixed(2)+u[i]:''+n};
-const svg=s=>`<svg viewBox="0 0 34 34" aria-hidden="true"><path d="${ICON[s]}"/></svg>`;
+let svg=s=>`<svg viewBox="0 0 34 34" aria-hidden="true"><path d="${ICON[s]}"/></svg>`;
 const fresh=()=>({lv:1,xp:0,gold:1000,ore:40,ember:150,stam:CONFIG.stamina,stamT:Date.now(),patrolT:Date.now()-72e5,daily:'',pts:0,al:{hp:0,atk:0,def:0,spd:0,crit:0},inv:[],eq:{},pets:{},nid:1,pity:0,done:[Array(9).fill(0),Array(9).fill(0)],realm:0,hard:0,tower:0,rank:0,main:0,q:{day:'',n:{},got:{},arena:0},mute:false});
 let S=fresh(),tab='home',sub='craft',anim=0;
 function valid(o){return o&&typeof o.lv==='number'&&Array.isArray(o.inv)&&o.al&&o.q&&Array.isArray(o.done)}
