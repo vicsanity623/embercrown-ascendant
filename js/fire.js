@@ -1,5 +1,5 @@
 /* Three.js GLSL fire wall for hellish stages + ultra Kai aura. Lazy-loaded. */
-window.startFire=function(wrap,pal,intensity=1){
+window.startFire=function(wrap,pal,intensity=1,cyclePal=null){
  const el=document.createElement('div');
  el.style.cssText='position:absolute;inset:0;z-index:0';
  wrap.prepend(el);
@@ -48,6 +48,10 @@ window.startFire=function(wrap,pal,intensity=1){
   const clock=new THREE.Clock();
   (function loop(){if(dead||!document.body.contains(wrap))return;requestAnimationFrame(loop);
    const t=clock.getElapsedTime();uni.uTime.value=t;
+   if(cyclePal){const k=(Math.sin(t*.07)+1)/2;
+    uni.uA.value.setHex(pal[0]).lerp(new THREE.Color(cyclePal[0]),k);
+    uni.uB.value.setHex(pal[1]).lerp(new THREE.Color(cyclePal[1]),k);
+    uni.uC.value.setHex(pal[2]).lerp(new THREE.Color(cyclePal[2]),k)}
    const a=geo.attributes.position.array;
    for(let i=0;i<N;i++){a[i*3+1]+=.012+seed[i]*.0016;a[i*3]+=Math.sin(t*2+seed[i])*.004;
     if(a[i*3+1]>3.6)a[i*3+1]=-1.6}
@@ -57,3 +61,22 @@ window.startFire=function(wrap,pal,intensity=1){
  }).catch(()=>{});
  return ()=>{dead=true;if(renderer)renderer.dispose();el.remove()};
 };
+
+/* village foreground fire strip above bottom nav, red <-> teal slow cycle */
+(function(){
+ let stop=null,strip=null;
+ function check(){
+  const nav=document.querySelector('nav');
+  const onVillage=document.querySelector('.scene')&&!document.getElementById('fsbattle');
+  if(onVillage&&!strip){
+   strip=document.createElement('div');
+   const navH=nav?nav.offsetHeight:84;
+   strip.style.cssText=`position:fixed;left:0;right:0;bottom:${navH-14}px;height:190px;z-index:5;pointer-events:none;opacity:.92`;
+   document.body.append(strip);
+   stop=startFire(strip,[0xff3d00,0xff9100,0xfff3b0],.5,[0x00695c,0x26c6da,0xe0f7fa]);
+  }else if(!onVillage&&strip){
+   if(stop)stop();strip.remove();strip=null;stop=null;
+  }
+ }
+ setInterval(check,700);check();
+})();
