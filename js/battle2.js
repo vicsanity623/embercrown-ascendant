@@ -200,7 +200,7 @@ show=function(res,msg){
   const waveFoes=foes.map((f,i)=>({f,i})).filter(x=>(x.f.w||1)===curW);
   waveFoes.forEach((x,k)=>{
    const fh=foeHpAt(x.i,ei);if(fh<=0&&step.type!=='banner')return;
-   const mx=w*.72+(k-(waveFoes.length-1)/2)*86+(1-walkP)*w*.45;
+   const mx=Math.min(w-90,w*.72+(k-(waveFoes.length-1)/2)*86)+(1-walkP)*w*.3;
    const atk=step.type==='ev'&&!step.e.me&&step.e.n===x.i?p:0;
    const hurt=step.type==='ev'&&step.e.me&&step.e.n===x.i&&p<.5;
    drawPrism(c,x.f.boss?'boss':SPECIES[(x.i+S.realm)%6],mx,ground,(x.f.boss?1.5:1.25)*Math.min(1.2,w/340),now,atk,hurt);
