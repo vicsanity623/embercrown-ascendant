@@ -1,6 +1,10 @@
 /* Pass J: fullscreen NC-style battle, wave transitions, right stage panel. */
 (function(){
-const PAL=[['#0e2a2e','#1e5a5e','#6ae0d8'],['#14261e','#2e5a3a','#7fe0a8'],['#1c2a3a','#33506b','#8fd0ff'],['#2a1e2e','#4a3566','#c9a8ff'],['#1a2433','#33506b','#8fd0ff'],['#26261a','#55552e','#ffe27a'],['#241a2e','#453257','#e8d8ff'],['#101820','#1f3a4a','#6ae0d8'],['#33120f','#5c2418','#ffb03a'],['#2a1e08','#5c4510','#ffd94d']];
+/* battle palette per realm: [sky mid, ground, sparkle]. Index = realm. */
+const PAL=[['#0e2a2e','#1e5a5e','#6ae0d8'],['#12363e','#35777e','#a8f5e6'],['#1c2a3a','#33506b','#8fd0ff'],['#2a1e2e','#4a3566','#c9a8ff'],['#1a2433','#33506b','#8fd0ff'],['#26261a','#55552e','#ffe27a'],['#241a2e','#453257','#e8d8ff'],['#101820','#1f3a4a','#6ae0d8'],['#33120f','#5c2418','#ffb03a'],['#2a1e08','#5c4510','#ffd94d']];
+/* per-realm scenery. Realms without an entry keep the classic ridge, ruins and grass. */
+const SCENE_DEF={hill1:'rgba(20,60,64,.85)',hill2:'rgba(12,38,44,.9)',sil:'rgba(10,26,34,.9)',win:'rgba(255,200,110,.5)',facet:'rgba(150,240,235,.2)',mist:'rgba(190,225,235,.13)',haze:'rgba(190,230,235,.16)',fore:'rgba(6,18,14,.95)',trees:false,shards:false};
+const SCENE=[null,{hill1:'rgba(24,80,84,.88)',hill2:'rgba(10,46,52,.93)',sil:'rgba(7,34,38,.92)',mist:'rgba(212,246,248,.14)',haze:'rgba(206,246,246,.18)',fore:'rgba(6,26,28,.96)',trees:true,shards:true}];
 const LINES=['I can do this!','Let\'s go!','I\'ll crush you!','Success!'];
 const MLINES=['Ugh!','Groan..','Who\'s that?!','Do you think I\'ll defeat?!'];
 const NC_SWORD=new Image();NC_SWORD.crossOrigin='anonymous';
@@ -137,7 +141,12 @@ function drawPrism(c,kind,x,y,s,t,atk,hurt){
  c.restore();
 }
 const SPECIES=['shardling','twin','ring','needle','monolith','comet'];
-const MON=SPECIES;
+const WNAME=['Shardling','Twin Prism','Ring Wraith','Needle Swarm','Monolith','Comet Prism'];
+/* per-realm species weight [shardling,twin,ring,needle,monolith,comet]; realms without an entry keep the old rotation */
+const WGT=[null,[3,1,1,2,2,1]];
+function pickFoe(i,r,n){if(!WGT[r])return (i+r)%6;const w=WGT[r];
+ let x=(i*7+(n||0)*13+(r+1)*3)%w.reduce((a,b)=>a+b,0);
+ for(let k=0;k<6;k++){if(x<w[k])return k;x-=w[k]}return 0}
 show=function(res,msg){
  anim++;const id=anim;
  const old=document.getElementById('fsbattle');if(old)old.remove();
@@ -215,32 +224,43 @@ show=function(res,msg){
   if(step.type==='end'&&p>=1)finish();
   const ei=evIndexAt(si);
   const curW=step.wave||(ei>=0&&foes[ev[ei].n]?foes[ev[ei].n].w||1:1);
-  const pal=PAL[S.realm%9];
+  const pal=PAL[S.realm]||PAL[0];
+  const sc=Object.assign({},SCENE_DEF,SCENE[S.realm]||{});
   const g=c.createLinearGradient(0,0,0,h);if(window.__fireOn){g.addColorStop(0,'rgba(8,4,10,.55)');g.addColorStop(.55,'rgba(20,6,8,.22)');g.addColorStop(1,'rgba(30,8,4,.08)')}else{g.addColorStop(0,'#08141a');g.addColorStop(.55,pal[0]);g.addColorStop(1,pal[1])}
   c.fillStyle=g;c.fillRect(0,0,w,h);
   /* jagged crystal mountains */
-  for(let layer=0;layer<2;layer++){c.fillStyle=layer?'rgba(20,60,64,.85)':'rgba(12,38,44,.9)';
+  for(let layer=0;layer<2;layer++){c.fillStyle=layer?sc.hill1:sc.hill2;
    c.beginPath();c.moveTo(0,h*.72);
    for(let x=0;x<=w;x+=w/9){const peak=h*(.28+((x*7+layer*131)%40)/130);c.lineTo(x+w/18,peak);c.lineTo(x+w/9,h*.72)}
    c.lineTo(w,h);c.lineTo(0,h);c.fill()}
   c.fillStyle='#f4ead0';c.beginPath();c.arc(w*.82,h*.13,26,0,7);c.fill();
   c.fillStyle='rgba(244,234,208,.18)';c.beginPath();c.arc(w*.82,h*.13,44,0,7);c.fill();
   c.fillStyle='rgba(255,255,255,.75)';for(let i=0;i<70;i++){c.globalAlpha=.25+((i*37)%60)/90;c.fillRect((i*131)%w,(i*83)%(h*.5),2,2)}c.globalAlpha=1;
-  /* distant ruins */
-  c.fillStyle='rgba(10,26,34,.9)';
-  [[.06,.34,.07],[.16,.46,.05],[.58,.4,.06],[.7,.3,.08],[.9,.44,.05]].forEach(r=>{
-   c.fillRect(w*r[0],h*(.72-r[1]),w*r[2],h*r[1]);
-   c.beginPath();c.moveTo(w*r[0],h*(.72-r[1]));c.lineTo(w*(r[0]+r[2]/2),h*(.66-r[1]));c.lineTo(w*(r[0]+r[2]),h*(.72-r[1]));c.fill();
-   c.fillStyle='rgba(255,200,110,.5)';c.fillRect(w*(r[0]+r[2]*.3),h*(.72-r[1]*.7),4,6);c.fillStyle='rgba(10,26,34,.9)'});
+  /* distant silhouettes: Glasswood grows faceted glass conifers, other realms keep ruins */
+  const silh=[[.06,.34,.07],[.16,.46,.05],[.58,.4,.06],[.7,.3,.08],[.9,.44,.05]];
+  if(sc.trees){c.fillStyle=sc.sil;
+   silh.forEach(r=>{const x=w*r[0],bw=w*r[2],top=h*(.72-r[1]),base=h*.72;
+    c.beginPath();c.moveTo(x+bw/2,top);c.lineTo(x+bw,base);c.lineTo(x,base);c.closePath();c.fill();
+    c.fillStyle=sc.facet;c.beginPath();c.moveTo(x+bw/2,top);c.lineTo(x+bw/2,base);c.lineTo(x,base);c.closePath();c.fill();
+    c.fillStyle=sc.sil;c.fillRect(x+bw*.38,base,bw*.24,h*.03)})}
+  else{c.fillStyle=sc.sil;
+   silh.forEach(r=>{
+    c.fillRect(w*r[0],h*(.72-r[1]),w*r[2],h*r[1]);
+    c.beginPath();c.moveTo(w*r[0],h*(.72-r[1]));c.lineTo(w*(r[0]+r[2]/2),h*(.66-r[1]));c.lineTo(w*(r[0]+r[2]),h*(.72-r[1]));c.fill();
+    c.fillStyle=sc.win;c.fillRect(w*(r[0]+r[2]*.3),h*(.72-r[1]*.7),4,6);c.fillStyle=sc.sil})}
   /* mist bands */
   for(let i=0;i<3;i++){const mg=c.createLinearGradient(0,h*(.58+i*.07),0,h*(.66+i*.07));
-   mg.addColorStop(0,'rgba(190,225,235,0)');mg.addColorStop(.5,'rgba(190,225,235,.13)');mg.addColorStop(1,'rgba(190,225,235,0)');
+   mg.addColorStop(0,'rgba(190,225,235,0)');mg.addColorStop(.5,sc.mist);mg.addColorStop(1,'rgba(190,225,235,0)');
    c.fillStyle=mg;c.fillRect(0,h*(.58+i*.07),w,h*.08)}
-  c.fillStyle='rgba(190,230,235,.16)';c.fillRect(0,h*.72,w,h*.28);
-  /* foreground grass silhouettes */
-  c.strokeStyle='rgba(6,18,14,.95)';c.lineWidth=3;
-  for(let i=0;i<46;i++){const gx=(i*83)%w,gh=14+((i*37)%26);
-   c.beginPath();c.moveTo(gx,h);c.quadraticCurveTo(gx+4,h-gh*.6,gx+((i%5)-2)*4,h-gh);c.stroke()}
+  c.fillStyle=sc.haze;c.fillRect(0,h*.72,w,h*.28);
+  /* foreground: Glasswood shards of fallen glass, other realms grass */
+  if(sc.shards){c.fillStyle=sc.fore;
+   for(let i=0;i<34;i++){const gx=(i*83)%w,gh=12+((i*37)%30),gw=5+((i*13)%7);
+    c.beginPath();c.moveTo(gx,h);c.lineTo(gx+gw/2,h-gh);c.lineTo(gx+gw,h);c.closePath();c.fill();
+    c.strokeStyle='rgba(170,245,240,.3)';c.lineWidth=1;c.stroke()}}
+  else{c.strokeStyle=sc.fore;c.lineWidth=3;
+   for(let i=0;i<46;i++){const gx=(i*83)%w,gh=14+((i*37)%26);
+    c.beginPath();c.moveTo(gx,h);c.quadraticCurveTo(gx+4,h-gh*.6,gx+((i%5)-2)*4,h-gh);c.stroke()}}
   c.strokeStyle='rgba(255,255,255,.10)';for(let i=0;i<6;i++){c.beginPath();c.moveTo(0,h*.76+i*h*.04);c.lineTo(w,h*.74+i*h*.045);c.stroke()}
   c.fillStyle=pal[2];for(let i=0;i<26;i++){const x=(i*97+now/40)%w,y=h*.15+(i*53)%(h*.5);c.globalAlpha=.35;c.fillRect(x,y,2,2)}
   c.globalAlpha=1;
@@ -289,7 +309,7 @@ show=function(res,msg){
    const mx=Math.min(w-90,w*.72+(k-(waveFoes.length-1)/2)*86)+(1-walkP)*w*.3;
    const atk=step.type==='ev'&&!step.e.me&&step.e.n===x.i?p:0;
    const hurt=step.type==='ev'&&step.e.me&&step.e.n===x.i&&p<.5;
-   drawPrism(c,x.f.boss?'boss':SPECIES[(x.i+S.realm)%6],mx,ground,(x.f.boss?1.5:1.25)*Math.min(1.2,w/340),now,atk,hurt);
+   drawPrism(c,x.f.boss?'boss':SPECIES[pickFoe(x.i,S.realm,window.__stageN||0)],mx,ground,(x.f.boss?1.5:1.25)*Math.min(1.2,w/340),now,atk,hurt);
    c.fillStyle='rgba(0,0,0,.55)';c.fillRect(mx-52,ground-196,104,13);
    c.fillStyle='#5ac46a';c.fillRect(mx-51,ground-195,102*Math.max(0,fh),11);
    c.fillStyle='#fff';c.font='bold 11px sans-serif';c.textAlign='center';
@@ -358,7 +378,7 @@ function matIcon(m,size){if(window.ncMat&&ncMat(m,size||40))return ncMat(m,size|
 A.stage=x=>{const n=+x,r=S.realm,h=S.hard;if(!canFight(r,n,h))return;book();
  const foes=stageFoes(r,n,h),mine=power(),req=requiredCP(foes),p=Math.round(winRate(foes)*100),
  old=won(r,n,h),met=mine>=req,ok=S.stam>=CONFIG.stageCost;
- const mons=foes.map((f,i)=>`<div style="background:#241a30;border:2px solid ${f.boss?'#e0483a':'#55452c'};border-radius:8px;padding:5px;text-align:center;color:#ffe9b0"><small>${MON[(i+S.realm)%5]}${f.boss?' BOSS':''}</small><br><small>W${f.w}</small></div>`).join('');
+ const mons=foes.map((f,i)=>`<div style="background:#241a30;border:2px solid ${f.boss?'#e0483a':'#55452c'};border-radius:8px;padding:5px;text-align:center;color:#ffe9b0"><small>${WNAME[pickFoe(i,r,n)]}${f.boss?' BOSS':''}</small><br><small>W${f.w}</small></div>`).join('');
  const drops=dropsAt(stageL(r,n,h)).map(m=>
   `<button data-a="acq:${m}" style="background:#3a2450;border:2px solid #7a4a9e;border-radius:8px;padding:6px;color:#ffe9b0">${matIcon(m)}<br><small>${Math.round(MATS[m][3]*100)}%</small></button>`).join('');
  modal(`<div style="position:fixed;top:calc(148px + env(safe-area-inset-top));right:0;bottom:calc(104px + env(safe-area-inset-bottom));width:min(78vw,340px);border-radius:14px 0 0 14px;border:2px solid #c9a44a;border-right:none;background:linear-gradient(180deg,#f2e3c2,#e2cda0);color:#4a3418;padding:18px 14px;overflow:auto;box-shadow:-8px 0 30px rgba(0,0,0,.6)">

@@ -40,7 +40,7 @@ A.sweep=x=>{const n=+x,r=S.realm,h=S.hard,c=count();if(!won(r,n,h)||!canFight(r,
  for(let i=0;i<c;i++){S.stam-=CONFIG.stageCost;tally(t,reward(r,n,h))}modal(`<h3>Swept x${c}</h3><p>${summary(t)}</p>${closeBtn}`);beep(900,.3)};
 /* one watched battle; skip only if the stage was already won */
 let noSkip=false;const skipAny=A.skip;A.skip=()=>{if(!noSkip)skipAny()};
-function battle(r,n,h,done){const old=won(r,n,h);S.stam-=CONFIG.stageCost;const res=fight(stageFoes(r,n,h)),o=res.win?reward(r,n,h):null,wave=res.foes[res.ev[res.ev.length-1].n].w;
+function battle(r,n,h,done){window.__stageN=n;const old=won(r,n,h);S.stam-=CONFIG.stageCost;const res=fight(stageFoes(r,n,h)),o=res.win?reward(r,n,h):null,wave=res.foes[res.ev[res.ev.length-1].n].w;
  noSkip=!old;show(res,o?lootText(o.w,o.got,o.extra):'');const id=anim;if(noSkip){const e=$('end');if(e)e.innerHTML='<small>First clear: watch all 3 waves.</small>'}
  const wait=()=>{const e=$('end');if(!e||id!==anim)return;if(!e.querySelector('h3'))return void setTimeout(wait,100);noSkip=false;done(res,o,wave,e);render()};setTimeout(wait,100)}
 const defeat=(res,wave)=>`<h3>Defeated at wave ${wave} of 3</h3><p>CP ${fmt(power())}, about ${fmt(requiredCP(res.foes))} required.</p>${advice()}`;
