@@ -32,11 +32,12 @@ window.lootGrid=function(t){
  const cells=[];
  for(const k in t.w)if(t.w[k]&&isFinite(t.w[k]))cells.push(`<div class="lootcell">${matIcon(k)}<b>${fmt(t.w[k])}</b><small>${CUR[k]?CUR[k][0]:k}</small></div>`);
  for(const m in t.got)cells.push(`<div class="lootcell">${matIcon(m)}<b>x${t.got[m]}</b><small>${MATS[m][0]}</small></div>`);
- for(const x of t.extra)cells.push(`<div class="lootcell">${matIcon(x)}<b></b><small>${x}</small></div>`);
+ const agg={};for(const x of t.extra){const m=x.match(/^(.*?) x(\d+)$/);if(m)agg[m[1]]=(agg[m[1]]||0)+ +m[2];else agg[x]=(agg[x]||0)+1}
+ for(const x in agg)cells.push(`<div class="lootcell">${matIcon(x)}<b>${agg[x]>1?'x'+agg[x]:''}</b><small>${x}</small></div>`);
  return cells.length?`<div class="lootgrid">${cells.join('')}</div>`:'<p>No rewards.</p>';
 };
 const style=document.createElement('style');
-style.textContent='.lootgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(74px,92px));justify-content:center;gap:8px;margin:10px 0}.lootcell{background:linear-gradient(180deg,#2b3350,#1a2038);border:2px solid #c9a44a;border-radius:10px;padding:8px 4px;text-align:center;color:#ffe9b0}.lootcell b{display:block;font-size:17px}.lootcell small{color:#cfd6ee;font-size:11px;line-height:1.15;display:block}';
+style.textContent='#modal{align-items:flex-start;padding-top:calc(env(safe-area-inset-top,0px) + 118px);padding-bottom:104px}#modal>div{max-height:calc(100dvh - 232px);overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y}#modal>div>p:last-child{position:sticky;bottom:0;background:linear-gradient(transparent,#cfb176 30%);padding:14px 0 4px;margin:0}.lootgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(74px,92px));justify-content:center;gap:8px;margin:10px 0}.lootcell{background:linear-gradient(180deg,#2b3350,#1a2038);border:2px solid #c9a44a;border-radius:10px;padding:8px 4px;text-align:center;color:#ffe9b0}.lootcell b{display:block;font-size:17px}.lootcell small{color:#cfd6ee;font-size:11px;line-height:1.15;display:block}';
 document.head.append(style);
 /* animated run: knight dashes, progress counts, then loot grid */
 function runAnim(title,total,done){
