@@ -47,7 +47,7 @@ const raw={};for(const k of['summon','up','pet','syn','grind','grindall','boss',
 raw.grindall=()=>S.inv.filter(i=>i.r<2&&S.eq[i.s]!==i.id).forEach(i=>raw.grind(i.id));
 const TEXT={summon:()=>['Summon','Spend '+CONFIG.summonCost+' embers on one random pull.'],
  up:x=>{const i=S.inv.find(i=>i.id===+x);return['Upgrade to +'+(i.plus+1),`${CONFIG.upgradeRate[i.plus]}% success. Costs ${fmt(upCost(i))} gold, spent even on failure.`]},
- pet:n=>['Level up '+PETS[n][0],'Costs '+fmt(S.pets[n]*200)+' gold.'],syn:()=>['Synthesize','Consumes three unequipped items of this rarity.'],
+ pet:n=>['Level up '+PETS[n][0],'Costs '+fmt(S.pets[n]*200)+' gold.'],syn:x=>['Synthesize','Consumes three unequipped items of this rarity and '+fmt(CONFIG.synGold[+x])+' gold. Ready after '+durS(CONFIG.synTime[+x])+'.'],
  grind:()=>['Grind item','The item is destroyed for ore.'],grindall:()=>['Grind all','Destroys all unequipped Common and Fine gear.'],
  boss:()=>['Attack world boss','Uses one of your daily attacks.'],duel:()=>['Arena challenge','Uses one of your daily challenges.']};
 for(const k in raw)A[k]=x=>{const[t,b]=TEXT[k](x);confirmBox(t,`<p>${b}</p>`,'Confirm',()=>raw[k](x))};

@@ -7,6 +7,7 @@ const CONFIG={
  patrolHours:12, patrolGoldPerHour:200, patrolExpPerHour:50,
  hardPower:1.7, hardReward:2,
  craftGold:150, craftOre:5, summonCost:100, pity:30,
+ synGold:[20000,200000,1000000,20000000], synTime:[30,60,120,1200], // synthesis: gold and seconds by input rarity
  upgradeRate:[100,95,90,80,70,60,50,42,35,28,22,17,13,10,8],
  randomGear:.55, ease:.8, easeStep:.025, bossMult:1.18, wallMult:1.85,
  rarityOdds:[60,27,9,3,1], rarityMult:[1,1.5,2.3,3.5,5.5,8.5,13,20],
@@ -21,6 +22,8 @@ const PETS=[['Sootling','atk'],['Mossback','hp'],['Glimmoth','crit'],['Pebblet',
 const ICON={weapon:'M6 28L24 4l6-1-1 6L11 31M5 22l10 10',armor:'M8 6l9 4 9-4 4 9-5 3v13H9V18l-5-3z',ring:'M17 12a10 10 0 1 0 .1 0M13 8l4-5 4 5-4 4z',necklace:'M5 4q2 20 12 20T29 4M17 24l-4 4 4 5 4-5z',belt:'M2 12h30v10H2zM12 9h10v16H12z'};
 const $=id=>document.getElementById(id),R=n=>Math.floor(Math.random()*n),today=()=>new Date().toDateString();
 const fmt=n=>{n=Math.floor(n);const u=['','K','M','B','T','Q'];let i=0;while(n>=1000&&i<5){n/=1000;i++}return i?n.toFixed(2)+u[i]:''+n};
+const durS=s=>s<60?s+'s':s<3600?(s/60)+'m':(s/3600)+'h';
+const mmss=s=>s<3600?Math.floor(s/60)+':'+String(s%60).padStart(2,'0'):Math.floor(s/3600)+':'+String(Math.floor(s%3600/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
 let svg=s=>`<svg viewBox="0 0 34 34" aria-hidden="true"><path d="${ICON[s]}"/></svg>`;
 const fresh=()=>({lv:1,xp:0,gold:1000,ore:40,ember:150,stam:CONFIG.stamina,stamT:Date.now(),patrolT:Date.now()-72e5,daily:'',pts:0,al:{hp:0,atk:0,def:0,spd:0,crit:0},inv:[],eq:{},pets:{},nid:1,pity:0,done:[Array(10).fill(0),Array(10).fill(0)],realmUnlocked:[true],realm:0,hard:0,tower:0,rank:0,main:0,q:{day:'',n:{},got:{},arena:0},mute:false});
 let S=fresh(),tab='home',sub='craft',anim=0;
@@ -92,7 +95,10 @@ const V={
   if(sub==='summon')b=`<p>Embers buy pulls. Rare or better guaranteed within ${CONFIG.pity} (${S.pity}/${CONFIG.pity}).</p>`+btn('summon:gear','Summon gear ('+CONFIG.summonCost+')',S.ember>=CONFIG.summonCost,'go')+btn('summon:pet','Summon pet ('+CONFIG.summonCost+')',S.ember>=CONFIG.summonCost,'go');
   if(sub==='upgrade')b='<div class="grid">'+list.map(i=>itemBox(i,i.plus<15?btn('up:'+i.id,CONFIG.upgradeRate[i.plus]+'% '+fmt(upCost(i)),S.gold>=upCost(i)):'Max')).join('')+'</div>';
   if(sub==='grind')b='<p>Dismantle unequipped gear into ore.</p>'+btn('grindall','Grind all unequipped Common and Fine')+'<div class="grid">'+list.filter(i=>S.eq[i.s]!==i.id).map(i=>itemBox(i,btn('grind:'+i.id,'Grind'))).join('')+'</div>';
-  if(sub==='synthesis')b='<p>Three unequipped items of one rarity become one of the next.</p>'+[0,1,2,3].map(r=>{const n=spare(r).length;return btn('syn:'+r,`${RAR[r]} ${n}/3`,n>=3)}).join('');
+  if(sub==='synthesis'){const q=S.synq||[];b='<p>Three unequipped items of one rarity become one of the next. Gold is spent now; the result finishes on its timer.</p><div class="row">'+[0,1,2,3].map(r=>{const n=spare(r).length,g=CONFIG.synGold[r];
+   return btn('syn:'+r,`${RAR[r]} ${n}/3<br><small>${fmt(g)} gold · ${durS(CONFIG.synTime[r])}</small>`,n>=3&&S.gold>=g)}).join('')+'</div>'
+   +(q.length?'<p><b>Waiting</b></p>'+q.map((e,i)=>{const left=e.end-Date.now();
+    return `<div class="row line"><span>${RAR[e.r]} to ${RAR[e.r+1]} · ${NAMES[e.s]}</span><button class="synclaim" data-a="synclaim:${i}" data-end="${e.end}" ${left>0?'disabled':''}>${left>0?mmss(Math.ceil(left/1000)):'CLAIM'}</button></div>`}).join(''):'')}
   if(sub==='rune')b=runeView();
   return card('Workshop',`<div class="row">${tabs}</div>${b}`)},
  arena(){const left=CONFIG.arenaTries-S.q.arena;return bossView()+card('Arena, rank '+Math.max(1,500-S.rank),`<p>${left} challenges left today. Wins climb the ladder.</p>`+['Squire Brann','Huntress Ilse','Warden Oke'].map((n,i)=>btn('duel:'+i,n+' ('+fmt(power()*[.8,.95,1.1][i])+')',left>0)).join(''))+card('Endless tower',`<p>Floor ${S.tower+1}. Rewards grow each floor.</p>`+btn('tower','Climb',true,'go'))},
@@ -121,7 +127,12 @@ const A={
  up:id=>{const i=S.inv.find(i=>i.id===+id);if(!i||i.plus>=15||S.gold<upCost(i))return;S.gold-=upCost(i);bump('up');if(Math.random()*100<CONFIG.upgradeRate[i.plus]){i.plus++;toast('Success +'+i.plus);beep(990,.2)}else{toast('Failed, level kept');beep(160,.2)}},
  grind:id=>{const i=S.inv.find(i=>i.id===+id);if(!i||S.eq[i.s]===i.id)return;S.ore+=(i.r+1)*4+i.plus*2;S.ember+=i.r>1?i.r*5:0;remove([i.id]);beep(250)},
  grindall:()=>S.inv.filter(i=>i.r<2&&S.eq[i.s]!==i.id).forEach(i=>A.grind(i.id)),
- syn:r=>{const p=spare(+r).slice(0,3);if(p.length<3)return;remove(p.map(i=>i.id));reveal(makeItem(p[0].s,+r+1))},
+ syn:x=>{const r=+x,p=spare(r).slice(0,3),g=CONFIG.synGold[r];if(p.length<3||S.gold<g)return;
+  S.gold-=g;remove(p.map(i=>i.id));S.synq=S.synq||[];
+  S.synq.push({s:p[0].s,r,end:Date.now()+CONFIG.synTime[r]*1000});
+  beep(660,.3);toast('Synthesis started: '+RAR[r]+' to '+RAR[r+1])},
+ synclaim:i=>{const q=S.synq||[],e=q[+i];if(!e||Date.now()<e.end)return;
+  q.splice(+i,1);const it=makeItem(e.s,e.r+1);beep(880,.2);reveal(it)},
  equip:id=>{const i=S.inv.find(i=>i.id===+id);if(i)S.eq[i.s]=i.id},
  al:k=>{if(S.pts>0&&k in S.al){S.pts--;S.al[k]++}},respec:()=>{for(const k in S.al){S.pts+=S.al[k];S.al[k]=0}},
  pet:n=>{const l=S.pets[n],c=l*200;if(l&&S.gold>=c){S.gold-=c;S.pets[n]++}},
@@ -134,8 +145,10 @@ const A={
 document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('[data-a]');if(!b||b.disabled)return;const[k,x]=b.dataset.a.split(':');if(A[k]){beep(500,.04);A[k](x);render()}});
 setInterval(()=>{tick();header()},1000);
 setInterval(()=>{const m=$('modal');if(tab==='home'&&(!m||m.hidden))render()},30000);
+setInterval(()=>{for(const b of document.querySelectorAll('.synclaim')){const left=+b.dataset.end-Date.now();
+ if(left>0)b.textContent=mmss(Math.ceil(left/1000));else if(b.disabled){b.disabled=false;b.textContent='CLAIM'}}},500);
 /* runes, sets, world boss (new save fields only, all defaulted) */
-function ensure(){S.runes=S.runes||[];S.sock=S.sock||{};S.rid=S.rid||1;S.wb=S.wb||{week:0,base:0,total:0,day:'',tries:0};rollWeek()}
+function ensure(){S.runes=S.runes||[];S.sock=S.sock||{};S.rid=S.rid||1;S.wb=S.wb||{week:0,base:0,total:0,day:'',tries:0};S.synq=S.synq||[];rollWeek()}
 const SETS=[{n:'Cinder',two:['atk',15],four:['atk',30]},{n:'Bulwark',two:['hp',15],four:['def',30]},{n:'Tempest',two:['spd',10],four:['crit',20]}];
 const setOf=i=>i.id%3, ROM=['I','II','III','IV','V'];
 const worn=()=>SLOTS.map(sl=>S.inv.find(i=>i.id===S.eq[sl])).filter(Boolean);
