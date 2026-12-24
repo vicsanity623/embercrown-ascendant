@@ -96,7 +96,7 @@ A.sweep=x=>{const n=+x,r=S.realm,h=S.hard,c=count();
  if(!won(r,n,h)||!canFight(r,n,h)||S.stam<c*CONFIG.stageCost||power()<requiredCP(stageFoes(r,n,h)))return;
  const t={w:{},got:{},extra:[],wins:c};
  for(let i=0;i<c;i++){S.stam-=CONFIG.stageCost;tally(t,reward(r,n,h))}
- save();runAnim('Sweeping '+REALMS[r]+' '+n,c,()=>{
+ save();runAnim('Sweeping '+REALMS[r]+' '+globalStage(r,n),c,()=>{
   const e=$('end');if(e)e.innerHTML=`<h3>Completed x${c}</h3>${lootGrid(t)}${closeBtn}`;
   fly();beep(900,.3);render()})};
 A.repeat=x=>{const n=+x,r=S.realm,h=S.hard,c=count();
@@ -106,7 +106,7 @@ A.repeat=x=>{const n=+x,r=S.realm,h=S.hard,c=count();
  while(used<c&&S.stam>=CONFIG.stageCost){used++;S.stam-=CONFIG.stageCost;
   const res=fight(stageFoes(r,n,h));
   if(res.win){t.wins++;tally(t,reward(r,n,h))}else{lost=true;break}}
- save();runAnim('Repeating '+REALMS[r]+' '+n,used,()=>{
+ save();runAnim('Repeating '+REALMS[r]+' '+globalStage(r,n),used,()=>{
   const e=$('end');if(e)e.innerHTML=`<h3>${t.wins} of ${used} runs won${lost?' - stopped at a loss':''}</h3>${lootGrid(t)}${closeBtn}`;
   if(t.wins)fly();beep(t.wins?900:200,.3);render()})};
 render();

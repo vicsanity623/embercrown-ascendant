@@ -382,7 +382,7 @@ A.stage=x=>{const n=+x,r=S.realm,h=S.hard;if(!canFight(r,n,h))return;book();
  const drops=dropsAt(stageL(r,n,h)).map(m=>
   `<button data-a="acq:${m}" style="background:#3a2450;border:2px solid #7a4a9e;border-radius:8px;padding:6px;color:#ffe9b0">${matIcon(m)}<br><small>${Math.round(MATS[m][3]*100)}%</small></button>`).join('');
  modal(`<div style="position:fixed;top:calc(148px + env(safe-area-inset-top));right:0;bottom:calc(104px + env(safe-area-inset-bottom));width:min(78vw,340px);border-radius:14px 0 0 14px;border:2px solid #c9a44a;border-right:none;background:linear-gradient(180deg,#f2e3c2,#e2cda0);color:#4a3418;padding:18px 14px;overflow:auto;box-shadow:-8px 0 30px rgba(0,0,0,.6)">
- <h3 style="text-align:center;letter-spacing:2px">STAGE ${n}${h?' HARD':''}</h3>
+ <h3 style="text-align:center;letter-spacing:2px">STAGE ${globalStage(r,n)}${h?' HARD':''}</h3>
  <p style="text-align:center"><small>${REALMS[r]}</small></p>
  <p style="text-align:center">My CP <b style="color:${met?'#2a8a2a':'#c02a2a'}">${fmt(mine)}</b><br>Required CP <b>${fmt(req)}</b> · Win ${p}%</p>
  <h4 style="text-align:center">— Monsters —</h4>
