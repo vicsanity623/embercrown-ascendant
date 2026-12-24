@@ -13,7 +13,7 @@ const CONFIG={
  arenaTries:5
 };
 const KEY='embercrown.v1';
-const REALMS=['Cinderfen','Glasswood','Saltspire','Hollow Orchard','Ironmere','Stormbarrow','Pale Reliquary','Voidshore','The Ember Throne'],ROMAN=['I','II','III','IV','V','VI','VII','VIII','IX'];
+const REALMS=['Cinderfen','Glasswood','Saltspire','Hollow Orchard','Ironmere','Stormbarrow','Pale Reliquary','Voidshore','The Ember Throne','Crownfall'],ROMAN=['I','II','III','IV','V','VI','VII','VIII','IX','X'];
 const SLOTS=['weapon','armor','ring','necklace','belt'],STAT={weapon:'atk',armor:'hp',ring:'crit',necklace:'spd',belt:'def'};
 const RAR=['Common','Fine','Rare','Mythic','Sovereign'],COL=['#999','#4a8cff','#e0a72e','#b455e8','#ff4438'];
 const NAMES={weapon:'Brand',armor:'Carapace',ring:'Loop',necklace:'Torque',belt:'Girdle'};
@@ -22,7 +22,7 @@ const ICON={weapon:'M6 28L24 4l6-1-1 6L11 31M5 22l10 10',armor:'M8 6l9 4 9-4 4 9
 const $=id=>document.getElementById(id),R=n=>Math.floor(Math.random()*n),today=()=>new Date().toDateString();
 const fmt=n=>{n=Math.floor(n);const u=['','K','M','B','T','Q'];let i=0;while(n>=1000&&i<5){n/=1000;i++}return i?n.toFixed(2)+u[i]:''+n};
 let svg=s=>`<svg viewBox="0 0 34 34" aria-hidden="true"><path d="${ICON[s]}"/></svg>`;
-const fresh=()=>({lv:1,xp:0,gold:1000,ore:40,ember:150,stam:CONFIG.stamina,stamT:Date.now(),patrolT:Date.now()-72e5,daily:'',pts:0,al:{hp:0,atk:0,def:0,spd:0,crit:0},inv:[],eq:{},pets:{},nid:1,pity:0,done:[Array(9).fill(0),Array(9).fill(0)],realm:0,hard:0,tower:0,rank:0,main:0,q:{day:'',n:{},got:{},arena:0},mute:false});
+const fresh=()=>({lv:1,xp:0,gold:1000,ore:40,ember:150,stam:CONFIG.stamina,stamT:Date.now(),patrolT:Date.now()-72e5,daily:'',pts:0,al:{hp:0,atk:0,def:0,spd:0,crit:0},inv:[],eq:{},pets:{},nid:1,pity:0,done:[Array(10).fill(0),Array(10).fill(0)],realmUnlocked:[true],realm:0,hard:0,tower:0,rank:0,main:0,q:{day:'',n:{},got:{},arena:0},mute:false});
 let S=fresh(),tab='home',sub='craft',anim=0;
 function valid(o){return o&&typeof o.lv==='number'&&Array.isArray(o.inv)&&o.al&&o.q&&Array.isArray(o.done)}
 try{const o=JSON.parse(localStorage.getItem(KEY));if(valid(o))S={...fresh(),...o}}catch(e){}
@@ -63,7 +63,8 @@ function show(res,msg){anim++;const id=anim;modal('<canvas id="cv" width="420" h
   [[40,e.hp],[270,e.fh]].forEach(([px,v])=>{c.fillStyle='#000';c.fillRect(px,20,110,10);c.fillStyle='#6fcf4a';c.fillRect(px,20,110*Math.max(0,v),10)});
   const wv=res.foes[e.n]&&res.foes[e.n].w;if(wv){c.fillStyle='#fff';c.font='14px Georgia';c.fillText('Wave '+wv+'/3',182,28)}c.fillStyle=e.c?'#ffdd33':'#fff';c.font=`bold ${e.c?30:20}px Georgia`;c.fillText((e.c?'CRIT ':'')+fmt(e.v),e.me?260:60,65)}
   if(i++<res.ev.length){beep(e&&e.c?330:200,.04,'square');setTimeout(step,Math.max(40,Math.min(220,4000/res.ev.length)))}else end()};step()}
-const stageL=(r,n,h)=>r*50+n+(h?20:0);
+const stagesIn=r=>r===0?50:100,globalStage=(r,n)=>r===0?n:50+(r-1)*100+n,realmRange=r=>r===0?'1–50':(51+(r-1)*100)+'–'+(50+r*100);
+const stageL=(r,n,h)=>globalStage(r,n)+(h?20:0);
 function bump(k){S.q.n[k]=(S.q.n[k]||0)+1}
 const DAILYQ=[['win','Win 5 battles',5],['craft','Craft 1 item',1],['up','Try 1 upgrade',1],['patrol','Claim patrol',1]];
 function quests(){const cleared=S.done.flat().reduce((a,b)=>a+b,0),g=(S.main+1)*3;return[{id:'main',t:`Clear ${g} stages (${Math.min(cleared,g)}/${g})`,ok:cleared>=g,r:{ember:20,gold:500*(S.main+1),ore:15}},...DAILYQ.filter(q=>!S.q.got[q[0]]).map(([id,t,n])=>({id,t:`${t} (${Math.min(S.q.n[id]||0,n)}/${n})`,ok:(S.q.n[id]||0)>=n,r:{ember:5,xp:need()>>3,ore:5}}))].sort((a,b)=>b.ok-a.ok).slice(0,3)}

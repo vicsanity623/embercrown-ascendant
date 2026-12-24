@@ -1,6 +1,6 @@
 /* Pass J: fullscreen NC-style battle, wave transitions, right stage panel. */
 (function(){
-const PAL=[['#0e2a2e','#1e5a5e','#6ae0d8'],['#14261e','#2e5a3a','#7fe0a8'],['#1c2a3a','#33506b','#8fd0ff'],['#2a1e2e','#4a3566','#c9a8ff'],['#1a2433','#33506b','#8fd0ff'],['#26261a','#55552e','#ffe27a'],['#241a2e','#453257','#e8d8ff'],['#101820','#1f3a4a','#6ae0d8'],['#33120f','#5c2418','#ffb03a']];
+const PAL=[['#0e2a2e','#1e5a5e','#6ae0d8'],['#14261e','#2e5a3a','#7fe0a8'],['#1c2a3a','#33506b','#8fd0ff'],['#2a1e2e','#4a3566','#c9a8ff'],['#1a2433','#33506b','#8fd0ff'],['#26261a','#55552e','#ffe27a'],['#241a2e','#453257','#e8d8ff'],['#101820','#1f3a4a','#6ae0d8'],['#33120f','#5c2418','#ffb03a'],['#2a1e08','#5c4510','#ffd94d']];
 const LINES=['I can do this!','Let\'s go!','I\'ll crush you!','Success!'];
 const MLINES=['Ugh!','Groan..','Who\'s that?!','Do you think I\'ll defeat?!'];
 const NC_SWORD=new Image();NC_SWORD.crossOrigin='anonymous';
@@ -158,7 +158,7 @@ show=function(res,msg){
  let fireI=0;
  if(isBoss)fireI=.78+S.realm*.09;
  if(S.realm>=5||S.hard)fireI=Math.max(fireI,.45+S.realm*.09+done*.012+(S.hard?.25:0));
- if(S.realm===8)fireI=Math.max(fireI,.85+done*.02);
+ if(S.realm>=8)fireI=Math.max(fireI,.85+done*.02);
  if(kai&&kai.r>=3)fireI=Math.max(fireI,.4+kai.r*.14);
  fireI=Math.min(1.9,fireI);
  window.__fireOn=fireI>0;
