@@ -64,6 +64,8 @@ A.win=(function(old){return k=>{if(k!=='shop')return old(k);
 A.shopclaim=i=>{const m=MILES[+i];if(!m||S.lv<m.lv||S['shopDay'+i]===today())return;
  S['shopDay'+i]=today();gain({ember:m.ember,gold:m.gold});fly();beep(1046,.25);save();A.win('shop');render()};
 A.daily=()=>{toast('Daily packages moved to Shop milestones (Lv 100 / 250 / 400)')};
+/* share what code outside this box needs: quests2 milestones and A.kaigrind */
+window.KRAR=KRAR;window.KSETS=KSETS;window.ensureKai=ensureKai;
 render();
 })();
 
