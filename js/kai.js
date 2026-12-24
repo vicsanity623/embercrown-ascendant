@@ -32,9 +32,9 @@ A.summon=t=>{ensureKai();if(S.ember<COST)return;S.ember-=COST;beep(880,.35);
  /* rune summon */
  S.pity++;const tier=S.pity>=30?4:Math.min(5,1+(Math.random()<.3?1:0)+(Math.random()<.12?1:0)+(Math.random()<.04?1:0));
  if(tier>=4)S.pity=0;
- const rune={id:S.rid++,st:['hp','atk','def','spd','crit'][R(5)],t:tier};ensure();S.runes.push(rune);
- modal(`<h3>Rune summoned</h3><p style="font-size:20px">${rune.st.toUpperCase()} Rune ${ROM[rune.t-1]}</p>
- <p><small>Socket it from Workshop - Rune.</small></p>${closeBtn}`);save();render()};
+ const frags=tier*25;S.frag=(S.frag||0)+frags;
+ modal(`<h3>Rune Fragments</h3><p style="font-size:20px">+${frags} Rune Fragments</p>
+ <p><small>Upgrade your runes in Workshop - Rune.</small></p>${closeBtn}`);save();render()};
 A.kaiwear=id=>{ensureKai();S.kaiEq=+id;A.close();toast('Kai equipped');save();render()};
 /* replace summon tab content */
 const oldForge=V.forge;
@@ -42,7 +42,7 @@ V.forge=function(){let h=oldForge();if(sub!=='summon')return h;ensureKai();
  const card=`<div class="card"><h3>Summon</h3>
  <p>Equipment is crafted, never summoned. Embers summon only <b>Runes</b> and <b>Kai</b> - spirits that grant special abilities and power buffs. Rarity: Common to Mastercraft. Epic or better guaranteed within 30 (${S.pity}/30).</p>
  <p>${btn('summon:kai','Summon Kai ('+COST+' embers)',S.ember>=COST,'go')}
- ${btn('summon:rune','Summon Rune ('+COST+' embers)',S.ember>=COST,'go')}</p>
+ ${btn('summon:rune','Summon Rune Fragments ('+COST+' embers)',S.ember>=COST,'go')}</p>
  <p><small>Rates: Mastercraft 0.5% · Mythic 1.5% · Legendary 4% · Epic 10% · Rare 24% · Fine 30% · Common 30%</small></p></div>`;
  return h.replace(/<p>Embers buy pulls[\s\S]*?(?=<\/div>|$)/,card)};
 /* Kai slot + collection on Hero screen */

@@ -1,0 +1,108 @@
+'use strict';
+/* NC-style runes: 12 named stones, +levels, fragments, equip 5, Level Bonus reward.
+   Old socket runes convert to fragments once. */
+const RUNES=[
+ ['Adventurer','hp','atk','#9aa3ad'],['Ember','atk','crit','#ff6a4a'],['Bulwark','def','hp','#4a8cff'],
+ ['Gale','spd','crit','#5ee0d0'],['Vitality','hp','def','#6fcf4a'],['Assassin','crit','atk','#ffd23f'],
+ ['Tempest','spd','atk','#8c9cff'],['Guardian','def','spd','#7dd3fc'],['Blood','hp','crit','#e03a5a'],
+ ['Void','crit','spd','#b455e8'],['Throne','atk','def','#f0a83a'],['Crown','hp','atk','#e0f2fe']];
+let selRune=0;
+function runeInit(){
+ S.frag=S.frag||0;S.runeLv=S.runeLv||{};S.runeEq=S.runeEq||[0,1,2,3,4];
+ if(S.runes&&S.runes.length&&!S.runesConverted){
+  S.frag+=S.runes.reduce((a,r)=>a+(r.t||1)*10,0);
+  S.runesConverted=true;S.runes=[];S.sock={};
+ }
+}
+runeInit();
+const runeLevel=i=>S.runeLv[i]||0;
+const levelBonus=()=>S.runeEq.reduce((a,i)=>a+runeLevel(i),0);
+const runeReward=()=>30+levelBonus()*.045; /* % multiplier bonus, NC-style */
+function runePct(i,lv){
+ const r=RUNES[i],mult=1+runeReward()/100;
+ return [[r[1],(2+lv*1.2)*mult],[r[2],(1+lv*.7)*mult]];
+}
+extra=function(pct){
+ const n=[0,0,0];for(const i of worn())n[setOf(i)]++;
+ SETS.forEach((x,k)=>{if(n[k]>=2)pct[x.two[0]]+=x.two[1];if(n[k]>=4)pct[x.four[0]]+=x.four[1]});
+ for(const i of S.runeEq)for(const[st,v]of runePct(i,runeLevel(i)))pct[st]+=v;
+};
+dropRune=function(l){
+ runeInit();
+ const n=3+Math.floor(l/25)+R(4);S.frag+=n;
+ return 'Rune Fragments x'+n;
+};
+const fragCost=lv=>5+lv*3;
+function runeStone(i,size){
+ const c=RUNES[i][3];
+ return `<svg viewBox="0 0 60 60" width="${size||54}" height="${size||54}">
+  <path d="M14 8h32l8 14-10 30H16L6 22z" fill="#2c2438" stroke="${c}" stroke-width="3"/>
+  <path d="M22 18h16M30 18v24M22 30h16" stroke="${c}" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <circle cx="30" cy="30" r="17" fill="${c}" opacity=".16"/></svg>`;
+}
+runeView=function(){
+ runeInit();
+ const i=selRune,lv=runeLevel(i),eq=S.runeEq.includes(i);
+ const before=power();
+ S.runeLv[i]=lv+1;const after=power();S.runeLv[i]=lv;
+ const stB=stats();S.runeLv[i]=lv+1;const stA=stats();S.runeLv[i]=lv;
+ const cost=fragCost(lv),can=S.frag>=cost&&S.ember>=1;
+ const statRows=runePct(i,lv).map(([st])=>
+  `<div class="rn-row"><span>◆ ${st.toUpperCase()}</span><b>${fmt(stB[st])} <span class="rn-up">› ${fmt(stA[st])}</span></b></div>`).join('');
+ const grid=RUNES.map((r,k)=>`<button class="rn-tile ${k===i?'sel':''} ${S.runeEq.includes(k)?'eq':''}"
+   style="border-color:${r[3]}" data-a="selrune:${k}">${runeStone(k,46)}
+   <small>${r[0]}</small>${runeLevel(k)?`<b class="rn-plus">+${runeLevel(k)}</b>`:''}
+   ${S.runeEq.includes(k)?'<b class="rn-eq">E</b>':''}</button>`).join('');
+ return `<div class="rn">
+  <div class="rn-head"><span>Level Bonus <b>${levelBonus()}</b></span>
+   <span>Rune Stat Reward <b class="rn-up">+${runeReward().toFixed(1)}%</b></span>
+   <span>Fragments <b>${fmt(S.frag)}</b></span></div>
+  <div class="rn-grid">${grid}</div>
+  <div class="rn-detail">
+   <div class="rn-big">${runeStone(i,92)}</div>
+   <h3>${RUNES[i][0]}'s Rune</h3>
+   <p class="rn-sub">${eq?'Equipped':'Not equipped'} · Level Bonus Value ${lv}</p>
+   <div class="rn-cp"><b>+${lv} <span class="rn-up">› +${lv+1}</span></b>
+    <span>CP ${fmt(before)} <span class="rn-up">› ${fmt(after)}</span></span></div>
+   ${statRows}
+   <p class="rn-cost">Upgrade cost: ${cost} Rune Fragments + 1 ember<br>
+   <small>Fragments drop from boss stages, tower, world boss, AP refill and summon.</small></p>
+   <button class="rn-upgrade" data-a="uprune:${i}" ${can?'':'disabled'}>UPGRADE</button>
+   <p>${eq?btn('uneqrune:'+i,'Unequip'):btn('eqrune:'+i,'Equip ('+S.runeEq.length+'/5)',S.runeEq.length<5,'go')}</p>
+  </div></div>
+ <style>
+ .rn{background:linear-gradient(180deg,#241a2e,#171020);border:2px solid #6a5230;border-radius:12px;padding:10px;color:#e8dcc0}
+ .rn-head{display:flex;justify-content:space-between;gap:6px;font-size:13px;margin-bottom:10px;flex-wrap:wrap}
+ .rn-up{color:#5ee08a}
+ .rn-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+ .rn-tile{position:relative;background:radial-gradient(circle at 50% 38%,#3a2c4a,#1c1428 75%);
+  border:2px solid;border-radius:8px;color:#e8dcc0;padding:6px 2px}
+ .rn-tile small{display:block;font-size:11px}
+ .rn-tile.sel{box-shadow:0 0 0 2px #ffe94a,0 0 14px #ffe94a77}
+ .rn-plus{position:absolute;right:5px;bottom:4px;color:#fff;text-shadow:0 1px 3px #000}
+ .rn-eq{position:absolute;left:5px;top:4px;background:#2e7d32;color:#fff;border-radius:50%;
+  width:18px;height:18px;font-size:11px;line-height:18px}
+ .rn-detail{margin-top:12px;text-align:center;background:radial-gradient(circle at 50% 0,#5a4028,#1e1628 65%);
+  border:1px solid #6a5230;border-radius:12px;padding:14px}
+ .rn-detail h3{margin:4px 0 0;color:#ffe9b0}
+ .rn-sub{margin:2px 0 10px;color:#cbb98a;font-size:13px}
+ .rn-cp{background:#2c2138;border-radius:8px;padding:10px;margin:8px 0}
+ .rn-cp b{font-size:24px;display:block}
+ .rn-row{display:flex;justify-content:space-between;background:#2c2138;border-radius:5px;
+  padding:7px 12px;margin:4px 0}
+ .rn-cost{color:#cbb98a;font-size:14px}
+ .rn-upgrade{width:100%;padding:15px;font-size:20px;font-weight:bold;letter-spacing:2px;
+  background:linear-gradient(180deg,#ffe9a0,#f0b94a);border:none;border-radius:8px;color:#4a2c08}
+ .rn-upgrade:disabled{filter:grayscale(.8) brightness(.7)}
+ </style>`;
+};
+A.selrune=x=>{selRune=+x;render()};
+A.uprune=x=>{
+ runeInit();const i=+x,lv=runeLevel(i),cost=fragCost(lv);
+ if(S.frag<cost||S.ember<1)return;
+ S.frag-=cost;S.ember-=1;S.runeLv[i]=lv+1;
+ beep(880,.2);toast(RUNES[i][0]+"'s Rune +"+(lv+1));save();render();
+};
+A.eqrune=x=>{runeInit();const i=+x;
+ if(S.runeEq.length<5&&!S.runeEq.includes(i))S.runeEq.push(i);save();render()};
+A.uneqrune=x=>{runeInit();S.runeEq=S.runeEq.filter(k=>k!==+x);save();render()};
