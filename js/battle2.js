@@ -156,7 +156,7 @@ show=function(res,msg){
  const done=(S.done[S.hard][S.realm]||0);
  /* fire scaling: boss stages light early, grows per realm + stages cleared, final realm = firestorm */
  let fireI=0;
- if(isBoss)fireI=.32+S.realm*.07;
+ if(isBoss)fireI=.78+S.realm*.09;
  if(S.realm>=5||S.hard)fireI=Math.max(fireI,.45+S.realm*.09+done*.012+(S.hard?.25:0));
  if(S.realm===8)fireI=Math.max(fireI,.85+done*.02);
  if(kai&&kai.r>=3)fireI=Math.max(fireI,.4+kai.r*.14);
@@ -165,6 +165,12 @@ show=function(res,msg){
  if(window.__fireOn&&window.startFire){
   const pal=(kai&&kai.r>=3)?KAI_PAL[kai.set%6]:(S.realm>=7?[0x5e17eb,0xb45ae0,0xf3d9ff]:[0xff3d00,0xff9100,0xfff3b0]);
   window.__stopFire=startFire(wrap,pal,fireI);
+  const fg=document.createElement('div');
+  fg.style.cssText='position:absolute;left:0;right:0;bottom:-12%;height:46%;z-index:3;pointer-events:none;opacity:.9';
+  wrap.appendChild(fg);
+  const stopFg=startFire(fg,pal,fireI*.85);
+  const prevStop=window.__stopFire;
+  window.__stopFire=()=>{prevStop();stopFg();fg.remove()};
  }
  const cv=wrap.querySelector('canvas'),c=cv.getContext('2d');
  let speed=window.__speed||1,skipped=false;
@@ -210,7 +216,7 @@ show=function(res,msg){
   const ei=evIndexAt(si);
   const curW=step.wave||(ei>=0&&foes[ev[ei].n]?foes[ev[ei].n].w||1:1);
   const pal=PAL[S.realm%9];
-  const g=c.createLinearGradient(0,0,0,h);if(window.__fireOn){g.addColorStop(0,'rgba(8,4,10,.88)');g.addColorStop(.6,'rgba(20,6,8,.45)');g.addColorStop(1,'rgba(30,8,4,.25)')}else{g.addColorStop(0,'#08141a');g.addColorStop(.55,pal[0]);g.addColorStop(1,pal[1])}
+  const g=c.createLinearGradient(0,0,0,h);if(window.__fireOn){g.addColorStop(0,'rgba(8,4,10,.55)');g.addColorStop(.55,'rgba(20,6,8,.22)');g.addColorStop(1,'rgba(30,8,4,.08)')}else{g.addColorStop(0,'#08141a');g.addColorStop(.55,pal[0]);g.addColorStop(1,pal[1])}
   c.fillStyle=g;c.fillRect(0,0,w,h);
   /* jagged crystal mountains */
   for(let layer=0;layer<2;layer++){c.fillStyle=layer?'rgba(20,60,64,.85)':'rgba(12,38,44,.9)';
