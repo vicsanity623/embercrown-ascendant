@@ -1,4 +1,4 @@
-const CACHE='embercrown-v4';
+const CACHE='embercrown-v5';
 self.addEventListener('install',e=>{self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 /* network-first with revalidation: bypass the HTTP cache so GitHub Pages'
