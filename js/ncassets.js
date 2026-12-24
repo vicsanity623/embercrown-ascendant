@@ -32,7 +32,7 @@ const NC_GEAR={
  ring:['10510000','10520000','10530000','10540000','10550000','10552001','10570000','10580000']};
 const NC_MAT={fen:'302004',wisp:'306084',shard:'301000',amber:'306014',splinter:'306070',
  pearl:'302016',bark:'302020',seed:'302028',ore:'302000',tear:'306042',spark:'10630003',
- fang:'306098',bone:'306056',ash:'306028',voids:'10650004',crown:'10660000',
+ fang:'306098',bone:'306056',ash:'306028',voids:'10650004',crown:'10660000',embercore:'10640004',kingsash:'306028',starfall:'306084',dawnshard:'302016',crownheart:'10660000',firstflame:'10630003',
  weapon:'303000',armor:'303101',ring:'303400',necklace:'303303',belt:'303202',
  gold:'302024',xp:'10620003',ember:'10640004'};
 window.ncGear=(slot,tier,size=64)=>NC_GEAR[slot]?ncImg('Item/'+NC_GEAR[slot][Math.min(7,tier||0)]+'.png',size):'';

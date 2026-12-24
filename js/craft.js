@@ -1,18 +1,19 @@
 'use strict';
 /* Pass A: recipe book. New save fields: mats, unlocked, crafted. */
-const TS=[3,8,16,30,60,120,220,350], TR=[0,0,1,1,2,2,3,4];
-const NOUN={weapon:['Shiv','Cleaver','Glaive','Saber','Maul','Warblade','Reaver','Crownblade'],armor:['Jerkin','Hauberk','Scalemail','Cuirass','Warplate','Bulwark','Aegis','Dreadplate'],ring:['Band','Loop','Signet','Seal','Coil','Halo','Eye','Oathring'],necklace:['Cord','Charm','Torque','Pendant','Locket','Collar','Talisman','Heartstone'],belt:['Strap','Sash','Girdle','Cinch','Warbelt','Chain','Clasp','Dominion']};
-const PRE=['Fen','Cinder','Glass','Hollow','Iron','Storm','Pale','Void'], TINT=['#b8a58a','#ff9a52','#8fe3ff','#a6d977','#9fb0c8','#8c9cff','#e8e1ff','#ff5f8f'];
+const TS=[3,8,16,30,60,120,220,350,500,650,800], TR=[0,0,1,1,2,2,3,4,5,6,7];
+const NOUN={weapon:['Shiv','Cleaver','Glaive','Saber','Maul','Warblade','Reaver','Crownblade','Thronebrand','Dawnreaver','Firstblade'],armor:['Jerkin','Hauberk','Scalemail','Cuirass','Warplate','Bulwark','Aegis','Dreadplate','Throneplate','Dawnaegis','Firstplate'],ring:['Band','Loop','Signet','Seal','Coil','Halo','Eye','Oathring','Throneseal','Dawnhalo','Firstring'],necklace:['Cord','Charm','Torque','Pendant','Locket','Collar','Talisman','Heartstone','Throneheart','Dawnlocket','Firstheart'],belt:['Strap','Sash','Girdle','Cinch','Warbelt','Chain','Clasp','Dominion','Thronechain','Dawnclasp','Firstchain']};
+const PRE=['Fen','Cinder','Glass','Hollow','Iron','Storm','Pale','Void','Throne','Crown','First'], TINT=['#b8a58a','#ff9a52','#8fe3ff','#a6d977','#9fb0c8','#8c9cff','#e8e1ff','#ff5f8f','#38bdf8','#7dd3fc','#e0f2fe'];
 /* material: name, first stage, last stage, drop chance */
-const MATS={fen:['Fen Iron',2,8,.4],wisp:['Wisp Essence',5,12,.3],shard:['Ember Shard',9,18,.35],amber:['Bog Amber',13,24,.25],splinter:['Glass Splinter',20,32,.3],pearl:['Drowned Pearl',26,40,.22],bark:['Hollow Bark',36,50,.3],seed:['Grave Seed',44,60,.2],ore:['Mere Steel',65,85,.28],tear:['Ironmere Tear',80,100,.18],spark:['Storm Spark',125,150,.25],fang:['Barrow Fang',145,170,.15],bone:['Saint Bone',230,260,.22],ash:['Pale Ash',255,290,.12],voids:['Void Glass',360,390,.18],crown:['Crown Cinder',385,420,.1],
-weapon:['Ash Hilt',1,30,.3],armor:['Moss Hide',1,30,.3],ring:['Cinder Bead',1,30,.3],necklace:['Reed Cord',1,30,.3],belt:['Toad Leather',1,30,.3]};
-const PAIR=[['fen','wisp'],['shard','amber'],['splinter','pearl'],['bark','seed'],['ore','tear'],['spark','fang'],['bone','ash'],['voids','crown']];
+const MATS={fen:['Fen Iron',2,14,.4],wisp:['Wisp Essence',5,20,.3],shard:['Ember Shard',9,30,.35],amber:['Bog Amber',13,40,.25],splinter:['Glass Splinter',20,55,.3],pearl:['Drowned Pearl',26,70,.22],bark:['Hollow Bark',36,85,.3],seed:['Grave Seed',44,100,.2],ore:['Mere Steel',65,130,.28],tear:['Ironmere Tear',80,150,.18],spark:['Storm Spark',125,200,.25],fang:['Barrow Fang',145,240,.15],bone:['Saint Bone',210,320,.22],ash:['Pale Ash',255,380,.12],voids:['Void Glass',340,470,.18],crown:['Crown Cinder',385,540,.1],
+embercore:['Ember Core',430,600,.16],kingsash:['Kings Ash',500,680,.1],starfall:['Starfall Shard',590,780,.14],dawnshard:['Dawn Shard',680,860,.09],crownheart:['Crown Heart',780,930,.12],firstflame:['First Flame',850,950,.07],
+weapon:['Ash Hilt',1,950,.18],armor:['Moss Hide',1,950,.18],ring:['Cinder Bead',1,950,.18],necklace:['Reed Cord',1,950,.18],belt:['Toad Leather',1,950,.18]};
+const PAIR=[['fen','wisp'],['shard','amber'],['splinter','pearl'],['bark','seed'],['ore','tear'],['spark','fang'],['bone','ash'],['voids','crown'],['embercore','kingsash'],['starfall','dawnshard'],['crownheart','firstflame']];
 const RECIPES=SLOTS.flatMap(s=>TS.map((st,t)=>({id:s+t,s,t,r:TR[t],name:PRE[t]+' '+NOUN[s][t],st,
  need:[[s,4+t*3],[PAIR[t][0],5+t*2],[PAIR[t][1],3+t*2],...(t>=4?[[PAIR[t-1][0],6]]:[])]})));
-const stageName=l=>REALMS[Math.floor((l-1)/50)]+' '+((l-1)%50+1);
+const stageName=l=>{const[r,n]=realmOfGlobal(l);return REALMS[r]+' '+l};
 const whereAt=m=>stageName(MATS[m][1])+' to '+stageName(MATS[m][2]);
 function book(){S.mats=S.mats||{};S.unlocked=S.unlocked||{};S.crafted=S.crafted||{}}
-const isOpen=r=>S.unlocked[r.id]||S.done[0][Math.floor((r.st-1)/50)]>(r.st-1)%50;
+const isOpen=r=>{if(S.unlocked[r.id])return true;const[rm,n]=realmOfGlobal(r.st);return S.done[0][rm]>=n};
 const unlockCost=r=>400*(r.t+1)**2, fee=r=>100*(r.t+1)**2, price=(m,t)=>SLOTS.includes(m)?40:60*(t+1)**2;
 const missing=r=>r.need.reduce((a,[m,n])=>a+Math.max(0,n-(S.mats[m]||0))*price(m,r.t),0);
 function range(r){const st=STAT[r.s],base={atk:8,hp:60,def:3,crit:4,spd:4}[st],flat=['atk','hp','def'].includes(st),m=base*(flat?scale(r.st):1+r.st/100)*CONFIG.rarityMult[r.r];return[m*.85,m*1.15]}

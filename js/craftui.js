@@ -1,6 +1,6 @@
 /* Pass I: NC-style craft screen + acquisition popup. */
 (function(){
-const TCOL=['#8a8f9a','#4a9e5a','#3a7bd5','#7a3ad5','#b455e8','#e03a3a','#f0a83a','#ffe94a'];
+const TCOL=['#8a8f9a','#4a9e5a','#3a7bd5','#7a3ad5','#b455e8','#e03a3a','#f0a83a','#ffe94a','#38bdf8','#7dd3fc','#e0f2fe'];
 let sel=null;
 const SHAPES=['M17 3 L29 14 L24 30 L10 30 L5 14 Z','M17 3 Q30 14 26 26 Q17 33 8 26 Q4 14 17 3','M6 28 L14 6 L22 18 L28 8 L28 28 Z','M17 4 a13 13 0 1 0 .1 0 M17 11 a6 6 0 1 0 .1 0','M8 6 h18 v18 h-18 Z M13 11 h8 v8 h-8 Z','M17 3 L21 13 L32 14 L23 21 L26 32 L17 25 L8 32 L11 21 L2 14 L13 13 Z'];
 const HUES=['#ff9a52','#8fe3ff','#a6d977','#e8c87a','#9fb0c8','#c9a8ff','#ff7a9a','#7ae0c8'];
@@ -49,7 +49,7 @@ const oldForge=V.forge;
 V.forge=function(){if(sub!=='craft')return oldForge();book();
  const tabs=['craft','upgrade','summon','rune','grind','synthesis'].map(x=>btn('sub:'+x,x[0].toUpperCase()+x.slice(1),true,x===sub?'go':'')).join('');
  const slotTabs=SLOTS.map(s=>`<button data-a="slot:${s}" class="${s===slotTab?'on':''}">${art(ICON[s])}</button>`).join('');
- const ORDER=[];for(let t=0;t<8;t++)for(const sl of SLOTS)ORDER.push(RECIPES.find(x=>x.s===sl&&x.t===t));
+ const ORDER=[];for(let t=0;t<11;t++)for(const sl of SLOTS)ORDER.push(RECIPES.find(x=>x.s===sl&&x.t===t));
  const qTarget=ORDER[S.craftQuest||0];
  const tiles=RECIPES.filter(r=>r.s===slotTab).map(r=>{const open=isOpen(r),[lo,hi]=range(r);
   return `<button class="nc-tile ${open?'':'locked'} ${sel===r.id?'sel':''}" style="border-color:${TCOL[r.t]}" data-a="selrec:${r.id}">
@@ -69,8 +69,8 @@ A.unlock=id=>{const r=RECIPES.find(x=>x.id===id);
 A.acq=m=>{const [name,from,to,chance]=MATS[m];
  const stages=[];for(let l=from;l<=Math.min(to,from+2);l++)stages.push(l);
  if(to>from+2)stages.push(to);
- const rows=stages.map(l=>{const realm=Math.floor((l-1)/50),n=(l-1)%50+1,reached=canFight(realm,n,0);
-  return `<button class="acq-row" data-a="gostage:${realm}.${n}" ${reached?'':'disabled'}><span>${REALMS[realm]} ${n}</span><span>${reached?'›':'Locked'}</span></button>`}).join('');
+ const rows=stages.map(l=>{const[realm,n]=realmOfGlobal(l),reached=canFight(realm,n,0);
+  return `<button class="acq-row" data-a="gostage:${realm}.${n}" ${reached?'':'disabled'}><span>${REALMS[realm]} ${l}</span><span>${reached?'›':'Locked'}</span></button>`}).join('');
  modal(`<div style="text-align:center">${matIcon(m,84)}<h3>${name}</h3>
  <p>Material · ${Math.round(chance*100)}% per win · You have ${S.mats[m]||0}</p></div>
  <p><b>Acquisition Place</b></p>${rows}

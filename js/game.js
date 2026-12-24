@@ -9,13 +9,13 @@ const CONFIG={
  craftGold:150, craftOre:5, summonCost:100, pity:30,
  upgradeRate:[100,95,90,80,70,60,50,42,35,28,22,17,13,10,8],
  randomGear:.55, ease:.8, easeStep:.025, bossMult:1.18, wallMult:1.85,
- rarityOdds:[60,27,9,3,1], rarityMult:[1,1.5,2.3,3.5,5.5],
+ rarityOdds:[60,27,9,3,1], rarityMult:[1,1.5,2.3,3.5,5.5,8.5,13,20],
  arenaTries:5
 };
 const KEY='embercrown.v1';
 const REALMS=['Cinderfen','Glasswood','Saltspire','Hollow Orchard','Ironmere','Stormbarrow','Pale Reliquary','Voidshore','The Ember Throne','Crownfall'],ROMAN=['I','II','III','IV','V','VI','VII','VIII','IX','X'];
 const SLOTS=['weapon','armor','ring','necklace','belt'],STAT={weapon:'atk',armor:'hp',ring:'crit',necklace:'spd',belt:'def'};
-const RAR=['Common','Fine','Rare','Mythic','Sovereign'],COL=['#999','#4a8cff','#e0a72e','#b455e8','#ff4438'];
+const RAR=['Common','Fine','Rare','Mythic','Sovereign','Azure','Celestine','Crownlight'],COL=['#999','#4a8cff','#e0a72e','#b455e8','#ff4438','#38bdf8','#7dd3fc','#e0f2fe'];
 const NAMES={weapon:'Brand',armor:'Carapace',ring:'Loop',necklace:'Torque',belt:'Girdle'};
 const PETS=[['Sootling','atk'],['Mossback','hp'],['Glimmoth','crit'],['Pebblet','def'],['Zephling','spd'],['Coalhound','atk'],['Tidewyrm','hp'],['Sunstag','atk']];
 const ICON={weapon:'M6 28L24 4l6-1-1 6L11 31M5 22l10 10',armor:'M8 6l9 4 9-4 4 9-5 3v13H9V18l-5-3z',ring:'M17 12a10 10 0 1 0 .1 0M13 8l4-5 4 5-4 4z',necklace:'M5 4q2 20 12 20T29 4M17 24l-4 4 4 5 4-5z',belt:'M2 12h30v10H2zM12 9h10v16H12z'};
@@ -65,6 +65,7 @@ function show(res,msg){anim++;const id=anim;modal('<canvas id="cv" width="420" h
   if(i++<res.ev.length){beep(e&&e.c?330:200,.04,'square');setTimeout(step,Math.max(40,Math.min(220,4000/res.ev.length)))}else end()};step()}
 const stagesIn=r=>r===0?50:100,globalStage=(r,n)=>r===0?n:50+(r-1)*100+n,realmRange=r=>r===0?'1–50':(51+(r-1)*100)+'–'+(50+r*100);
 const stageL=(r,n,h)=>globalStage(r,n)+(h?20:0);
+const realmOfGlobal=g=>g<=50?[0,g]:[1+Math.floor((g-51)/100),(g-51)%100+1];
 function bump(k){S.q.n[k]=(S.q.n[k]||0)+1}
 const DAILYQ=[['win','Win 5 battles',5],['craft','Craft 1 item',1],['up','Try 1 upgrade',1],['patrol','Claim patrol',1]];
 function quests(){const cleared=S.done.flat().reduce((a,b)=>a+b,0),g=(S.main+1)*3;return[{id:'main',t:`Clear ${g} stages (${Math.min(cleared,g)}/${g})`,ok:cleared>=g,r:{ember:20,gold:500*(S.main+1),ore:15}},...DAILYQ.filter(q=>!S.q.got[q[0]]).map(([id,t,n])=>({id,t:`${t} (${Math.min(S.q.n[id]||0,n)}/${n})`,ok:(S.q.n[id]||0)>=n,r:{ember:5,xp:need()>>3,ore:5}}))].sort((a,b)=>b.ok-a.ok).slice(0,3)}

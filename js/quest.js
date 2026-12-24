@@ -1,6 +1,6 @@
 /* Pass G: guided craft quest chain, ingredient art, grind tuning. */
 (function(){
-const ORDER=[];for(let t=0;t<8;t++)for(const s of SLOTS)ORDER.push(RECIPES.find(r=>r.s===s&&r.t===t));
+const ORDER=[];for(let t=0;t<11;t++)for(const s of SLOTS)ORDER.push(RECIPES.find(r=>r.s===s&&r.t===t));
 const SHAPES=['M17 3 L29 14 L24 30 L10 30 L5 14 Z','M17 3 Q30 14 26 26 Q17 33 8 26 Q4 14 17 3','M6 28 L14 6 L22 18 L28 8 L28 28 Z','M17 4 a13 13 0 1 0 .1 0 M17 11 a6 6 0 1 0 .1 0','M8 6 h18 v18 h-18 Z M13 11 h8 v8 h-8 Z','M17 3 L21 13 L32 14 L23 21 L26 32 L17 25 L8 32 L11 21 L2 14 L13 13 Z'];
 const HUES=['#ff9a52','#8fe3ff','#a6d977','#e8c87a','#9fb0c8','#c9a8ff','#ff7a9a','#7ae0c8'];
 function matIcon(m,size){let h=0;for(const ch of m)h=(h*31+ch.charCodeAt(0))>>>0;size=size||40;

@@ -7,7 +7,7 @@ const itemName=i=>i.name||NAMES[i.s];
 function cpWith(slot,id){const old=S.eq[slot];if(id)S.eq[slot]=id;else delete S.eq[slot];const p=power();if(old)S.eq[slot]=old;else delete S.eq[slot];return p}
 const itemCP=i=>cpWith(i.s,i.id)-cpWith(i.s,0);
 function statsWith(slot,id){const old=S.eq[slot];S.eq[slot]=id;const s=stats();if(old)S.eq[slot]=old;else delete S.eq[slot];return s}
-const grindValue=i=>({ore:(i.r+1)*4+i.plus*2,ember:Math.round([2,5,12,28,60,130,300,700][i.r]*(1+i.plus*.15))});
+const grindValue=i=>({ore:(i.r+1)*4+i.plus*2,ember:Math.round([2,5,12,28,60,130,300,700,1500,3200,7000][i.r]*(1+i.plus*.15))});
 const tile=(i,cls='')=>`<button class="item tile r${i.r} ${cls}" style="--c:${COL[i.r]}" data-a="item:${i.id}" aria-label="${itemName(i)}">${svg(i.s)}${i.plus?`<b class="plus">+${i.plus}</b>`:''}${S.eq[i.s]===i.id?'<b class="eq">E</b>':''}</button>`;
 function knight(){
  const eq=slot=>S.inv.find(i=>i.id===S.eq[slot]);
