@@ -41,12 +41,12 @@ function initTS(){
    filter:['!=',['get','hide_3d'],true],
    paint:{'fill-extrusion-color':['interpolate',['linear'],['get','render_height'],
      0,'#3d4f7d',25,'#54679c',80,'#7c5cff',330,'#c4b5fd'],
-    'fill-extrusion-height':['*',['get','render_height'],1.6],
+    'fill-extrusion-height':['*',['get','render_height'],1.0],
     'fill-extrusion-base':['get','render_min_height'],
     'fill-extrusion-opacity':1,'fill-extrusion-vertical-gradient':true}},label&&label.id);
   if(tsMap.setFog)tsMap.setFog({color:'#0d1526','high-color':'#1c2447','horizon-blend':.08});
   tsMap.resize();
-  tsMap.flyTo({center:[-77.0412,38.8895],zoom:15.9,pitch:68,bearing:90,
+  tsMap.flyTo({center:[-77.0388,38.8895],zoom:16.15,pitch:74,bearing:90,
    duration:9000,curve:1.25,essential:true})})}
 function scene(){return '<div id="tsmap"></div>'}
 const spot=(a,x,y,t,dot)=>`<button class="spot ${dot?'dot':''}" data-a="${a}" style="left:${x}%;top:${y}%">${t}</button>`;
