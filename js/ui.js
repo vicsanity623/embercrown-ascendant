@@ -21,9 +21,9 @@ function initTS(){
  /* camera flies in from the sky, then locks: no rotate, no move */
  tsMap=new maplibregl.Map({container:tsHolder,interactive:false,
   style:'https://tiles.openfreemap.org/styles/dark',
-  center:[2.265,48.875],zoom:12.6,
-  pitch:40,bearing:-38,attributionControl:{compact:true},
-  maxBounds:[[2.257,48.829],[2.332,48.887]]});
+  center:[-77.062,38.906],zoom:12.4,
+  pitch:40,bearing:72,attributionControl:{compact:true},
+  maxBounds:[[-77.072,38.860],[-76.998,38.919]]});
  tsMap.on('load',()=>{
   for(const l of tsMap.getStyle().layers){
    if(l.type==='symbol')tsMap.setLayoutProperty(l.id,'visibility','none');
@@ -46,7 +46,7 @@ function initTS(){
     'fill-extrusion-opacity':1,'fill-extrusion-vertical-gradient':true}},label&&label.id);
   if(tsMap.setFog)tsMap.setFog({color:'#0d1526','high-color':'#1c2447','horizon-blend':.08});
   tsMap.resize();
-  tsMap.flyTo({center:[2.2945,48.8584],zoom:16.9,pitch:62,bearing:-38,
+  tsMap.flyTo({center:[-77.0353,38.8895],zoom:16.3,pitch:60,bearing:90,
    duration:9000,curve:1.25,essential:true})})}
 function scene(){return '<div id="tsmap"></div>'}
 const spot=(a,x,y,t,dot)=>`<button class="spot ${dot?'dot':''}" data-a="${a}" style="left:${x}%;top:${y}%">${t}</button>`;

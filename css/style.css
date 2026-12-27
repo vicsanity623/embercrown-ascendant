@@ -228,5 +228,5 @@ button.go{box-shadow:0 4px 14px #7c5cff55,inset 0 -2px 0 #0006}
  transform:translate(-50%,-50%) perspective(420px) rotateY(16deg);
  box-shadow:0 0 24px #f59e0b88}
 /* billboards light up as the camera lands */
-.scene .spot{animation:billboardIn 1.2s ease-out 6.5s both}
+.scene .spot{animation:billboardIn 1s ease-out 2s both}
 @keyframes billboardIn{from{opacity:0}to{opacity:1}}
