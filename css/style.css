@@ -206,3 +206,24 @@ h3{font-family:Georgia,"Times New Roman",serif;letter-spacing:2px;
 button.go{box-shadow:0 4px 14px #7c5cff55,inset 0 -2px 0 #0006}
 .dot::after{background:#e8322b;border-color:#fff}
 .spot{border:1px solid #2a3a55;border-radius:999px;padding:6px 14px;font-weight:700}
+/* Times Square village */
+#tsmap{position:relative;height:min(64vh,580px);border-radius:16px;overflow:hidden;
+ border:1px solid var(--elden-line);background:#0d1526}
+#tsinner{position:absolute;inset:0}
+#tsmap .maplibregl-ctrl-attrib{font-size:9px;background:#0d1526aa;color:#93a5bf}
+#tsmap .maplibregl-ctrl-attrib a{color:#93a5bf}
+.scene .spot{z-index:6;min-width:118px;padding:16px 10px;border-radius:10px;
+ font-family:Georgia,serif;letter-spacing:2px;text-transform:uppercase;font-size:15px;
+ color:#fff;border:2px solid #ffffffcc;backdrop-filter:none}
+.scene .spot[data-a="win:forge"]{background:linear-gradient(160deg,#7c3aed,#4c1d95);
+ transform:translate(-50%,-50%) perspective(420px) rotateY(16deg);
+ box-shadow:0 0 24px #8b5cf6aa}
+.scene .spot[data-a="win:arena"]{background:linear-gradient(160deg,#e11d48,#881337);
+ transform:translate(-50%,-50%) perspective(420px) rotateY(-16deg);
+ box-shadow:0 0 24px #f43f5eaa}
+.scene .spot[data-a="win:shop"]{background:linear-gradient(160deg,#0891b2,#164e63);
+ transform:translate(-50%,-50%) perspective(420px) rotateY(-16deg);
+ box-shadow:0 0 24px #22d3ee88}
+.scene .spot[data-a="win:patrol"]{background:linear-gradient(160deg,#d97706,#92400e);
+ transform:translate(-50%,-50%) perspective(420px) rotateY(16deg);
+ box-shadow:0 0 24px #f59e0b88}
