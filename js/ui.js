@@ -18,16 +18,12 @@ function initTS(){
  tsHolder=document.createElement('div');tsHolder.id='tsinner';host.appendChild(tsHolder);
  if(!window.maplibregl){tsHolder.innerHTML='<p style="padding:20px">Times Square map loading…</p>';return}
  const TS=[-73.9855,40.7580];
- tsMap=new maplibregl.Map({container:tsHolder,
+ /* camera flies in from the sky, then locks: no rotate, no move */
+ tsMap=new maplibregl.Map({container:tsHolder,interactive:false,
   style:'https://tiles.openfreemap.org/styles/dark',
-  center:TS,zoom:18.1,minZoom:18.1,maxZoom:18.1,
-  pitch:70,maxPitch:70,bearing:-18,attributionControl:{compact:true},
+  center:[-73.990,40.742],zoom:13.2,
+  pitch:42,bearing:-24,attributionControl:{compact:true},
   maxBounds:[[-74.023,40.729],[-73.948,40.787]]});
- tsMap.scrollZoom.disable();tsMap.boxZoom.disable();
- tsMap.doubleClickZoom.disable();tsMap.dragPan.disable();
- tsMap.keyboard.disable();tsMap.touchPitch.disable();
- tsMap.on('rotate',()=>{const b=tsMap.getBearing();
-  if(b>45)tsMap.setBearing(45);else if(b<-45)tsMap.setBearing(-45)});
  tsMap.on('load',()=>{
   for(const l of tsMap.getStyle().layers)
    if(l.type==='symbol')tsMap.setLayoutProperty(l.id,'visibility','none');
@@ -41,7 +37,10 @@ function initTS(){
     'fill-extrusion-height':['*',['get','render_height'],2.4],
     'fill-extrusion-base':['get','render_min_height'],
     'fill-extrusion-opacity':.96}},label&&label.id);
-  if(tsMap.setFog)tsMap.setFog({color:'#0d1526','high-color':'#1c2447','horizon-blend':.08});tsMap.resize()})}
+  if(tsMap.setFog)tsMap.setFog({color:'#0d1526','high-color':'#1c2447','horizon-blend':.08});
+  tsMap.resize();
+  tsMap.flyTo({center:[-73.9857,40.7586],zoom:18.25,pitch:72,bearing:2,
+   duration:9000,curve:1.25,essential:true})})}
 function scene(){return '<div id="tsmap"></div>'}
 const spot=(a,x,y,t,dot)=>`<button class="spot ${dot?'dot':''}" data-a="${a}" style="left:${x}%;top:${y}%">${t}</button>`;
 V.home=function(){return `<div class="scene"><div class="quests">${quests().map(q=>`<button data-a="quest:${q.id}" class="${q.ok?'ok':''}" ${q.ok?'':'disabled'}><span>${q.t}</span><b>${q.ok?'Claim':''}</b></button>`).join('')}</div>${scene()}`
