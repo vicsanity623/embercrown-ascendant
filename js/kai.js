@@ -40,6 +40,57 @@ A.kaiwear=id=>{ensureKai();const k=S.kais.find(x=>x.id===+id);if(!k)return;
  const before=statSnap();S.kaiEq=k.id;A.close();save();render();
  showStatChange(before,KRAR[k.r]+' '+KSETS[k.set].n+' equipped',
   `+${kaiBuff(k)}% ${KSETS[k.set].st.toUpperCase()}`)};
+
+/* gacha merge: 3 identical Kai (same set + rarity) -> 1 of the next
+   rarity. Common merge 1K ore + 200 gold; ore x3 and gold x4 per
+   rarity step. The equipped Kai is never consumed. */
+const mergeCost=r=>({ore:1000*Math.pow(3,r),gold:200*Math.pow(4,r)});
+const kaiGroups=()=>{ensureKai();const g={};
+ for(const k of S.kais){const key=k.set+':'+k.r;(g[key]=g[key]||[]).push(k)}
+ return Object.values(g).sort((a,b)=>b[0].r-a[0].r||a[0].set-b[0].set)};
+const uneqCount=(set,r)=>S.kais.filter(k=>k.set===set&&k.r===r&&k.id!==S.kaiEq).length;
+function doMerge(set,r){ensureKai();
+ if(r>=KRAR.length-1||uneqCount(set,r)<3)return null;
+ const c=mergeCost(r);if(S.ore<c.ore||S.gold<c.gold)return null;
+ let left=3;
+ S.kais=S.kais.filter(k=>{if(left>0&&k.set===set&&k.r===r&&k.id!==S.kaiEq){left--;return false}return true});
+ S.ore-=c.ore;S.gold-=c.gold;
+ const k={id:S.kid++,set,r:r+1};S.kais.push(k);return k}
+A.kaimerge=x=>{ensureKai();const[set,r]=x.split('.').map(Number),c=mergeCost(r);
+ if(r>=KRAR.length-1)return toast(KRAR[r]+' is the max rarity');
+ if(uneqCount(set,r)<3)return toast('Need 3 unequipped '+KRAR[r]+' '+KSETS[set].n);
+ confirmBox('Merge '+KSETS[set].n,
+  `<p>Merge <b>3 ${KRAR[r]} ${KSETS[set].n}</b> into <b>1 ${KRAR[r+1]} ${KSETS[set].n}</b> (+${(r+2)*4}% ${KSETS[set].st.toUpperCase()}).</p>
+   <p>Cost: <b>${fmt(c.ore)} ore + ${fmt(c.gold)} gold</b><br>
+   <small>You have ${fmt(S.ore)} ore and ${fmt(S.gold)} gold. Your equipped Kai is never consumed.</small></p>`,
+  'Merge',()=>{const k=doMerge(set,r);
+   if(k){beep(1046,.3);shake();toast('Merged into '+KRAR[k.r]+' '+KSETS[k.set].n)}
+   save();render()},S.ore>=c.ore&&S.gold>=c.gold)};
+A.kaiauto=()=>{ensureKai();
+ /* plan first on counts, highest rarity first, chaining results,
+    only merges the ore/gold can cover */
+ const counts={};for(const k of S.kais)if(k.id!==S.kaiEq)counts[k.set+':'+k.r]=(counts[k.set+':'+k.r]||0)+1;
+ let ore=S.ore,gold=S.gold;const plan=[];
+ for(;;){let best=null;
+  for(const key in counts){const[set,r]=key.split(':').map(Number);
+   if(r>=KRAR.length-1||counts[key]<3)continue;
+   const c=mergeCost(r);if(ore<c.ore||gold<c.gold)continue;
+   if(!best||r>best.r||(r===best.r&&counts[key]>counts[best.set+':'+best.r]))best={set,r}}
+  if(!best)break;
+  const c=mergeCost(best.r);ore-=c.ore;gold-=c.gold;
+  counts[best.set+':'+best.r]-=3;
+  counts[best.set+':'+(best.r+1)]=(counts[best.set+':'+(best.r+1)]||0)+1;
+  plan.push(best)}
+ if(!plan.length)return toast('No merge possible: need 3 identical unequipped Kai and the ore/gold to cover it');
+ const oreCost=S.ore-ore,goldCost=S.gold-gold;
+ const lines={};for(const m of plan){const t=KRAR[m.r]+' '+KSETS[m.set].n+' -> '+KRAR[m.r+1];lines[t]=(lines[t]||0)+1}
+ confirmBox('Auto Merge',
+  `<p><b>${plan.length} merge${plan.length>1?'s':''}</b>, highest rarity first:</p>
+   ${Object.keys(lines).map(t=>`<p>${lines[t]}x ${t}</p>`).join('')}
+   <p>Total cost: <b>${fmt(oreCost)} ore + ${fmt(goldCost)} gold</b><br>
+   <small>Leaves ${fmt(ore)} ore and ${fmt(gold)} gold. Your equipped Kai is never consumed.</small></p>`,
+  'Auto Merge',()=>{let done=0;for(const m of plan)if(doMerge(m.set,m.r))done++;
+   beep(1046,.35);shake();toast(done+' merge'+(done>1?'s':'')+' done');save();render()})};
 /* replace summon tab content */
 const oldForge=V.forge;
 V.forge=function(){let h=oldForge();if(sub!=='summon')return h;ensureKai();
@@ -53,11 +104,22 @@ V.forge=function(){let h=oldForge();if(sub!=='summon')return h;ensureKai();
 const oldHero=V.hero;
 V.hero=function(){ensureKai();let h=oldHero();
  const eq=S.kais.find(k=>k.id===S.kaiEq);
- const list=S.kais.slice().sort((a,b)=>b.r-a.r).map(k=>
-  `<button class="item" style="--c:${KCOL[k.r]};border-color:${KCOL[k.r]}" data-a="kaiwear:${k.id}">${kaiArt(k,44)}<br>${KSETS[k.set].n}<br><small style="color:${KCOL[k.r]}">${KRAR[k.r]}</small><br><b>+${kaiBuff(k)}% ${KSETS[k.set].st.toUpperCase()}</b>${S.kaiEq===k.id?'<br>EQUIPPED':''}</button>`).join('');
+ /* identical Kai stack into one tile, up to 9/9 per stack */
+ const list=kaiGroups().flatMap(group=>{
+  const chunks=[];for(let n=0;n<group.length;n+=9)chunks.push(group.slice(n,n+9));
+  return chunks.map((chunk,ci)=>{const k=chunk[0],hasEq=chunk.some(x=>x.id===S.kaiEq);
+   const tapId=hasEq?S.kaiEq:k.id,c=mergeCost(k.r);
+   const canMerge=ci===0&&k.r<KRAR.length-1&&uneqCount(k.set,k.r)>=3;
+   return `<div class="item kai-stack" style="--c:${KCOL[k.r]};border-color:${KCOL[k.r]}">
+    <button class="kai-main" data-a="kaiwear:${tapId}">${kaiArt(k,44)}<br>${KSETS[k.set].n}<br><small style="color:${KCOL[k.r]}">${KRAR[k.r]}</small><br><b>+${kaiBuff(k)}% ${KSETS[k.set].st.toUpperCase()}</b>${hasEq?'<br>EQUIPPED':''}</button>
+    <b class="kai-count">${chunk.length}/9</b>
+    ${k.r>=KRAR.length-1?'<small class="kai-max">MAX RARITY</small>':canMerge?`<button class="kai-merge" data-a="kaimerge:${k.set}.${k.r}" ${S.ore>=c.ore&&S.gold>=c.gold?'':'disabled'}>MERGE 3 -&gt; ${KRAR[k.r+1]}<br><small>${fmt(c.ore)} ore + ${fmt(c.gold)} gold</small></button>`:''}
+   </div>`})}).join('');
  const kaiCard=`<div class="card kai-card"><h3>Kai ${eq?'- '+KSETS[eq.set].n+' ('+KRAR[eq.r]+')':'- none equipped'}</h3>
  ${eq?`<p style="margin:2px 0 6px"><small>${KSETS[eq.set].ab}</small></p>`:''}
- ${S.kais.length?`<div class="grid kai-grid">${list}</div>`:'<p>No Kai yet. Summon one in Workshop - Summon.</p>'}</div>`;
+ ${S.kais.length?`<p style="margin:4px 0"><button class="go" style="width:100%" data-a="kaiauto">AUTO MERGE (highest rarity first)</button></p>
+ <p style="margin:2px 0 6px"><small>Merge 3 identical Kai into the next rarity. Common merge: 1K ore + 200 gold (ore x3, gold x4 per rarity). Equipped Kai is never consumed. You have ${fmt(S.ore)} ore, ${fmt(S.gold)} gold.</small></p>
+ <div class="grid kai-grid">${list}</div>`:'<p>No Kai yet. Summon one in Workshop - Summon.</p>'}</div>`;
  /* Kai swaps sit right under the hero stage, not buried below
     stats, companions and save */
  const marker='<div class="card"><h3>Stats</h3>';

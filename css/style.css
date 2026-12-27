@@ -136,3 +136,10 @@ body[data-tab="forge"] .card h3{margin:0 0 6px}
 .kai-grid .item{font-size:11px;line-height:1.3;padding:3px 2px;min-height:0}
 .kai-grid .item svg{width:32px;height:32px}
 @media(max-width:360px){.kai-grid{grid-template-columns:repeat(3,1fr)}}
+.kai-stack{position:relative;display:flex;flex-direction:column}
+.kai-main{background:none;border:none;box-shadow:none;color:inherit;font:inherit;padding:2px;min-height:0;width:100%}
+.kai-main:active{transform:none;box-shadow:none}
+.kai-count{position:absolute;top:3px;right:5px;background:#0b1024;border:1px solid #c79a44;border-radius:8px;padding:0 6px;font-size:11px;color:#ffd45e}
+.kai-merge{margin-top:4px;width:100%;min-height:34px;padding:4px 2px;font-size:11px;font-weight:bold;background:linear-gradient(#fff0a8,#e3a428 60%,#b97a14);color:#2b1a0e}
+.kai-merge small{font-weight:normal}
+.kai-max{display:block;margin-top:4px;color:#ffd94a;font-size:10px;letter-spacing:1px}

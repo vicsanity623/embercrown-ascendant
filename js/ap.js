@@ -13,13 +13,13 @@ A.apmenu=()=>{ensureAP();const g=gauge(),free=g>=1;
  <p>AP is spent on battles and crafting runs. It recharges over time, or instantly with an AP Potion. Potions come from Patrol rewards (about 3 per hour, up to 36).</p>
  <div class="bar"><i style="width:${S.stam/CONFIG.stamina*100}%"></i></div>
  <p>${btn('apuse','Use AP Potion (full refill)',S.apPot>0&&S.stam<CONFIG.stamina,'go')}
- ${btn('apfree',free?'Claim free refill + Rune Stone':'Free refill in '+remain(EIGHT-(Date.now()-S.freeAt)),free)}
- <p><small>Free refill gauge (8h) - claim for a full refill plus 1 Rune Stone</small></p>
+ ${btn('apfree',free?"Claim free refill + Adventurer's Shard":'Free refill in '+remain(EIGHT-(Date.now()-S.freeAt)),free)}
+ <p><small>Free refill gauge (8h) - claim for a full refill plus 1 Adventurer's Shard, the only way to upgrade Adventurer's Rune (1 shard per level, forever)</small></p>
  <div class="bar"><i style="width:${g*100}%"></i></div>
  ${btn('close','Close')}</p>`)};
 A.apuse=()=>{ensureAP();if(S.apPot>0){S.apPot--;S.stam=CONFIG.stamina;beep(980,.2);toast('AP refilled')}A.close();render()};
 A.apfree=()=>{ensureAP();if(gauge()>=1){S.freeAt=Date.now();S.stam=CONFIG.stamina;
- ensure();const r=dropRune(S.lv*10);beep(980,.2);toast('Free refill + '+r);save()}A.close();render()};
+ S.advShard=(S.advShard||0)+1;beep(980,.2);toast("Free refill + 1 Adventurer's Shard");save()}A.close();render()};
 const oldPatrol=A.patrol;
 A.patrol=()=>{ensureAP();const pot=Math.min(36,Math.floor(hours()*3));oldPatrol();if(pot>0){S.apPot+=pot;toast('+'+pot+' AP Potions')}save();render()};
 /* loot art: one drawn icon per material, deterministic shape+color */

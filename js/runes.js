@@ -8,7 +8,7 @@ const RUNES=[
  ['Void','crit','spd','#b455e8'],['Throne','atk','def','#f0a83a'],['Crown','hp','atk','#e0f2fe']];
 let selRune=0;
 function runeInit(){
- S.frag=S.frag||0;S.runeLv=S.runeLv||{};S.runeEq=S.runeEq||[0,1,2,3,4];
+ S.frag=S.frag||0;S.advShard=S.advShard||0;S.runeLv=S.runeLv||{};S.runeEq=S.runeEq||[0,1,2,3,4];
  if(S.runes&&S.runes.length&&!S.runesConverted){
   S.frag+=S.runes.reduce((a,r)=>a+(r.t||1)*10,0);
   S.runesConverted=true;S.runes=[];S.sock={};
@@ -48,7 +48,7 @@ runeView=function(){
  const before=power();
  S.runeLv[i]=lv+1;const after=power();S.runeLv[i]=lv;
  const stB=stats();S.runeLv[i]=lv+1;const stA=stats();S.runeLv[i]=lv;
- const cost=fragCost(lv),can=S.frag>=cost&&S.ember>=1;
+ const cost=fragCost(lv),adv=i===0,can=adv?S.advShard>=1:S.frag>=cost&&S.ember>=1;
  const statRows=runePct(i,lv).map(([st])=>
   `<div class="rn-row"><span>◆ ${st.toUpperCase()}</span><b>${fmt(stB[st])} <span class="rn-up">› ${fmt(stA[st])}</span></b></div>`).join('');
  const grid=RUNES.map((r,k)=>`<button class="rn-tile ${k===i?'sel':''} ${S.runeEq.includes(k)?'eq':''}"
@@ -58,7 +58,8 @@ runeView=function(){
  return `<div class="rn">
   <div class="rn-head"><span>Level Bonus <b>${levelBonus()}</b></span>
    <span>Rune Stat Reward <b class="rn-up">+${runeReward().toFixed(1)}%</b></span>
-   <span>Fragments <b>${fmt(S.frag)}</b></span></div>
+   <span>Fragments <b>${fmt(S.frag)}</b></span>
+   <span>Shards <b>${fmt(S.advShard)}</b></span></div>
   <div class="rn-grid">${grid}</div>
   <div class="rn-detail">
    <div class="rn-left"><div class="rn-big">${runeStone(i,62)}</div>
@@ -68,7 +69,7 @@ runeView=function(){
    <div class="rn-cp"><b>+${lv} <span class="rn-up">› +${lv+1}</span></b>
     <span>CP ${fmt(before)} <span class="rn-up">› ${fmt(after)}</span></span></div>
    ${statRows}
-   <p class="rn-cost">Cost: ${cost} Fragments + 1 ember</p>
+   <p class="rn-cost">${adv?`Cost: 1 Adventurer's Shard (you have ${S.advShard})<br><small>Free 8h refill grants +1 shard. Fragments cannot upgrade this rune.</small>`:`Cost: ${cost} Fragments + 1 ember`}</p>
    <button class="rn-upgrade" data-a="uprune:${i}" ${can?'':'disabled'}>UPGRADE</button>
    <p class="rn-eqbtn">${eq?btn('uneqrune:'+i,'Unequip'):btn('eqrune:'+i,'Equip ('+S.runeEq.length+'/5)',S.runeEq.length<5,'go')}</p>
    </div>
@@ -103,9 +104,11 @@ runeView=function(){
 A.selrune=x=>{selRune=+x;render()};
 A.uprune=x=>{
  runeInit();const i=+x,lv=runeLevel(i),cost=fragCost(lv);
- if(S.frag<cost||S.ember<1)return;
+ /* Adventurer's Rune: 1 Adventurer's Shard forever, never fragments */
+ if(i===0){if(S.advShard<1)return}else if(S.frag<cost||S.ember<1)return;
  const before=statSnap(),pctBefore=runePct(i,lv);
- S.frag-=cost;S.ember-=1;S.runeLv[i]=lv+1;
+ if(i===0)S.advShard-=1;else{S.frag-=cost;S.ember-=1}
+ S.runeLv[i]=lv+1;
  const pctAfter=runePct(i,lv+1);
  const note=pctBefore.map(([st,v],n)=>`${st.toUpperCase()} +${v.toFixed(1)}% → +${pctAfter[n][1].toFixed(1)}%`).join('<br>');
  beep(880,.2);save();render();
