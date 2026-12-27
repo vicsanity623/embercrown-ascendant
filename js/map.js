@@ -6,7 +6,7 @@ const bossLeft=()=>Math.max(0,bossHp()-S.wb.total);
 bossView=function(){ensure();if(!S.wb.base)S.wb.base=stats().atk*10;const dead=bossLeft()<=0;
  return card('World boss: '+BOSS[S.wb.week%4],`<div class="bar"><i style="width:${bossLeft()/bossHp()*100}%"></i></div><p>${dead?'Slain this week.':'HP left '+fmt(bossLeft())+'. '+triesLeft()+' attacks left today.'} Rewards come only with the kill.</p>`+btn('boss','Attack',!dead&&triesLeft()>0,'go')+'<ol>'+board().map(([n,d])=>`<li>${n==='You'?'<b>You</b>':n}: ${fmt(d)}</li>`).join('')+'</ol>')};
 A.boss=()=>confirmBox('Attack world boss','<p>Uses one daily attack. Forfeiting records no damage.</p>','Confirm',()=>{
- if(triesLeft()<=0||bossLeft()<=0)return;if(S.wb.day!==today()){S.wb.day=today();S.wb.tries=0}S.wb.tries++;const h=stats(),left=bossLeft(),week=S.wb.week;
+ if(triesLeft()<=0||bossLeft()<=0)return;if(S.wb.day!==today()){S.wb.day=today();S.wb.tries=0}S.wb.tries++;window.__stageLabel='World Boss';const h=stats(),left=bossLeft(),week=S.wb.week;
  const res=fight([{hp:left,atk:h.hp/9+h.def,def:2*scale(S.lv),spd:90,crit:0,boss:true}]);const dmg=Math.min(left,res.ev.reduce((a,e)=>a+(e.me?e.v:0),0));
  show(res,'');const id=anim,box=$('end');if(box)box.innerHTML=btn('forfeit','Forfeit');
  const wait=()=>{const e=$('end');if(!e||id!==anim)return;if(!e.querySelector('h3'))return void setTimeout(wait,100);if(S.wb.week!==week)return;S.wb.total+=dmg;

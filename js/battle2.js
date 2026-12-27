@@ -5,6 +5,9 @@ const PAL=[['#0e2a2e','#1e5a5e','#6ae0d8'],['#12363e','#35777e','#a8f5e6'],['#1c
 /* per-realm scenery. Realms without an entry keep the classic ridge, ruins and grass. */
 const SCENE_DEF={hill1:'rgba(20,60,64,.85)',hill2:'rgba(12,38,44,.9)',sil:'rgba(10,26,34,.9)',win:'rgba(255,200,110,.5)',facet:'rgba(150,240,235,.2)',mist:'rgba(190,225,235,.13)',haze:'rgba(190,230,235,.16)',fore:'rgba(6,18,14,.95)',trees:false,shards:false};
 const SCENE=[null,{hill1:'rgba(24,80,84,.88)',hill2:'rgba(10,46,52,.93)',sil:'rgba(7,34,38,.92)',mist:'rgba(212,246,248,.14)',haze:'rgba(206,246,246,.18)',fore:'rgba(6,26,28,.96)',trees:true,shards:true}];
+/* Endless Tower: its own violet-and-gold palette, stone pillars instead of realm scenery */
+const TOWER_PAL=['#171129','#312445','#ffd94a'];
+const TOWER_SCENE={hill1:'rgba(32,24,54,.92)',hill2:'rgba(18,13,34,.95)',sil:'rgba(11,8,22,.96)',win:'rgba(255,217,74,.55)',mist:'rgba(255,220,140,.10)',haze:'rgba(44,32,64,.20)',fore:'rgba(9,6,18,.97)',trees:false,shards:false,pillars:true};
 const LINES=['I can do this!','Let\'s go!','I\'ll crush you!','Success!'];
 const MLINES=['Ugh!','Groan..','Who\'s that?!','Do you think I\'ll defeat?!'];
 const NC_SWORD=new Image();NC_SWORD.crossOrigin='anonymous';
@@ -149,6 +152,7 @@ function pickFoe(i,r,n){if(!WGT[r])return (i+r)%6;const w=WGT[r];
  for(let k=0;k<6;k++){if(x<w[k])return k;x-=w[k]}return 0}
 show=function(res,msg){
  anim++;const id=anim;
+ const TW=window.__towerFloor||0;window.__towerFloor=0;
  const old=document.getElementById('fsbattle');if(old)old.remove();
  const wrap=document.createElement('div');wrap.id='fsbattle';
  wrap.style.cssText='position:fixed;inset:0;z-index:60;background:#000';
@@ -163,16 +167,19 @@ show=function(res,msg){
  const KAI_PAL=[[0xff3d00,0xff9100,0xfff3b0],[0x1565c0,0x4fc3f7,0xe1f5fe],[0x2e7d32,0x9ccc65,0xf1f8e9],[0x6a1b9a,0xba68c8,0xf3e5f5],[0x37474f,0x90a4ae,0xffffff],[0x5e17eb,0xb45ae0,0xf3d9ff]];
  const isBoss=(res.foes||[]).some(f=>f.boss);
  const done=(S.done[S.hard][S.realm]||0);
- /* fire scaling: boss stages light early, grows per realm + stages cleared, final realm = firestorm */
+ /* fire scaling: tower torches glow gold, boss stages light early, grows per realm + stages cleared */
  let fireI=0;
- if(isBoss)fireI=.78+S.realm*.09;
- if(S.realm>=5||S.hard)fireI=Math.max(fireI,.45+S.realm*.09+done*.012+(S.hard?.25:0));
- if(S.realm>=8)fireI=Math.max(fireI,.85+done*.02);
+ if(TW)fireI=.55+Math.min(.6,TW*.01);
+ else{
+  if(isBoss)fireI=.78+S.realm*.09;
+  if(S.realm>=5||S.hard)fireI=Math.max(fireI,.45+S.realm*.09+done*.012+(S.hard?.25:0));
+  if(S.realm>=8)fireI=Math.max(fireI,.85+done*.02);
+ }
  if(kai&&kai.r>=3)fireI=Math.max(fireI,.4+kai.r*.14);
  fireI=Math.min(1.9,fireI);
  window.__fireOn=fireI>0;
  if(window.__fireOn&&window.startFire){
-  const pal=(kai&&kai.r>=3)?KAI_PAL[kai.set%6]:(S.realm>=7?[0x5e17eb,0xb45ae0,0xf3d9ff]:[0xff3d00,0xff9100,0xfff3b0]);
+  const pal=(kai&&kai.r>=3)?KAI_PAL[kai.set%6]:(TW?[0xffb03a,0xffd94a,0xfff3b0]:(S.realm>=7?[0x5e17eb,0xb45ae0,0xf3d9ff]:[0xff3d00,0xff9100,0xfff3b0]));
   window.__stopFire=startFire(wrap,pal,fireI);
   const fg=document.createElement('div');
   fg.style.cssText='position:absolute;left:0;right:0;bottom:-12%;height:46%;z-index:3;pointer-events:none;opacity:.9';
@@ -192,7 +199,7 @@ show=function(res,msg){
  let curWave=null;
  for(const e of ev){
   const w=foes[e.n]?foes[e.n].w||1:1;
-  if(w!==curWave){curWave=w;steps.push({type:'banner',text:'WAVE '+w+' / '+waves.length,dur:1300,wave:w})}
+  if(w!==curWave){curWave=w;if(waves.length>1)steps.push({type:'banner',text:'WAVE '+w+' / '+waves.length,dur:1300,wave:w})}
   steps.push({type:'ev',e,dur:620});
  }
  steps.push({type:'end',dur:900});
@@ -224,8 +231,8 @@ show=function(res,msg){
   if(step.type==='end'&&p>=1)finish();
   const ei=evIndexAt(si);
   const curW=step.wave||(ei>=0&&foes[ev[ei].n]?foes[ev[ei].n].w||1:1);
-  const pal=PAL[S.realm]||PAL[0];
-  const sc=Object.assign({},SCENE_DEF,SCENE[S.realm]||{});
+  const pal=TW?TOWER_PAL:(PAL[S.realm]||PAL[0]);
+  const sc=TW?Object.assign({},SCENE_DEF,TOWER_SCENE):Object.assign({},SCENE_DEF,SCENE[S.realm]||{});
   const g=c.createLinearGradient(0,0,0,h);if(window.__fireOn){g.addColorStop(0,'rgba(8,4,10,.55)');g.addColorStop(.55,'rgba(20,6,8,.22)');g.addColorStop(1,'rgba(30,8,4,.08)')}else{g.addColorStop(0,'#08141a');g.addColorStop(.55,pal[0]);g.addColorStop(1,pal[1])}
   c.fillStyle=g;c.fillRect(0,0,w,h);
   /* jagged crystal mountains */
@@ -233,8 +240,8 @@ show=function(res,msg){
    c.beginPath();c.moveTo(0,h*.72);
    for(let x=0;x<=w;x+=w/9){const peak=h*(.28+((x*7+layer*131)%40)/130);c.lineTo(x+w/18,peak);c.lineTo(x+w/9,h*.72)}
    c.lineTo(w,h);c.lineTo(0,h);c.fill()}
-  c.fillStyle='#f4ead0';c.beginPath();c.arc(w*.82,h*.13,26,0,7);c.fill();
-  c.fillStyle='rgba(244,234,208,.18)';c.beginPath();c.arc(w*.82,h*.13,44,0,7);c.fill();
+  c.fillStyle=TW?'#ffcf4a':'#f4ead0';c.beginPath();c.arc(w*.82,h*.13,TW?22:26,0,7);c.fill();
+  c.fillStyle=TW?'rgba(255,207,74,.20)':'rgba(244,234,208,.18)';c.beginPath();c.arc(w*.82,h*.13,44,0,7);c.fill();
   c.fillStyle='rgba(255,255,255,.75)';for(let i=0;i<70;i++){c.globalAlpha=.25+((i*37)%60)/90;c.fillRect((i*131)%w,(i*83)%(h*.5),2,2)}c.globalAlpha=1;
   /* distant silhouettes: Glasswood grows faceted glass conifers, other realms keep ruins */
   const silh=[[.06,.34,.07],[.16,.46,.05],[.58,.4,.06],[.7,.3,.08],[.9,.44,.05]];
@@ -243,6 +250,13 @@ show=function(res,msg){
     c.beginPath();c.moveTo(x+bw/2,top);c.lineTo(x+bw,base);c.lineTo(x,base);c.closePath();c.fill();
     c.fillStyle=sc.facet;c.beginPath();c.moveTo(x+bw/2,top);c.lineTo(x+bw/2,base);c.lineTo(x,base);c.closePath();c.fill();
     c.fillStyle=sc.sil;c.fillRect(x+bw*.38,base,bw*.24,h*.03)})}
+  else if(sc.pillars){c.fillStyle=sc.sil;
+   silh.forEach(r=>{const x=w*r[0],bw=w*r[2],top=h*(.72-r[1]*1.15),base=h*.72;
+    c.fillRect(x,top,bw,base-top);
+    c.fillRect(x-bw*.2,top,bw*1.4,h*.026);
+    c.fillRect(x-bw*.16,base-h*.02,bw*1.32,h*.02);
+    c.fillStyle=sc.win;c.fillRect(x+bw*.32,top+h*.07,Math.max(3,bw*.36),h*.045);
+    c.fillStyle=sc.sil})}
   else{c.fillStyle=sc.sil;
    silh.forEach(r=>{
     c.fillRect(w*r[0],h*(.72-r[1]),w*r[2],h*r[1]);
@@ -265,7 +279,7 @@ show=function(res,msg){
   c.fillStyle=pal[2];for(let i=0;i<26;i++){const x=(i*97+now/40)%w,y=h*.15+(i*53)%(h*.5);c.globalAlpha=.35;c.fillRect(x,y,2,2)}
   c.globalAlpha=1;
   const ground=h*.74,heroX=w*.24;
-  const walkP=step.type==='banner'&&step.wave?Math.min(1,p):1;
+  const walkP=step.type==='banner'&&(step.wave||waves.length===1)?Math.min(1,p):1;
   const heroAtk=step.type==='ev'&&step.e.me?p:0;
   const intensity=Math.min(1,Math.log10(1+(typeof power==='function'?power():215))/5);
   const dash=heroAtk>0?Math.sin(Math.min(1,heroAtk*1.15)*Math.PI)*w*(.22+intensity*.16):0;
@@ -300,7 +314,7 @@ show=function(res,msg){
   c.fillStyle='#7ae08a';c.fillRect(15,37,168*Math.min(1,S.xp/need()),8);
   c.fillStyle='#dff5e2';c.font='bold 9px sans-serif';
   c.fillText('EXP '+fmt(S.xp)+' / '+fmt(need()),18,44);
-  c.fillText((window.__stageLabel||'Stage')+' · Wave '+curW+'/'+waves.length,14,h-18);
+  c.fillText((window.__stageLabel||'Stage')+(waves.length>1?' · Wave '+curW+'/'+waves.length:''),14,h-18);
   if(combo>1){c.fillStyle='#ff8a3a';c.font='italic bold 30px sans-serif';c.fillText(combo+' Combo !!!',16,h*.42)}
   /* monsters of current wave */
   const waveFoes=foes.map((f,i)=>({f,i})).filter(x=>(x.f.w||1)===curW);
@@ -309,7 +323,7 @@ show=function(res,msg){
    const mx=Math.min(w-90,w*.72+(k-(waveFoes.length-1)/2)*86)+(1-walkP)*w*.3;
    const atk=step.type==='ev'&&!step.e.me&&step.e.n===x.i?p:0;
    const hurt=step.type==='ev'&&step.e.me&&step.e.n===x.i&&p<.5;
-   drawPrism(c,x.f.boss?'boss':SPECIES[pickFoe(x.i,S.realm,window.__stageN||0)],mx,ground,(x.f.boss?1.5:1.25)*Math.min(1.2,w/340),now,atk,hurt);
+   drawPrism(c,x.f.boss?'boss':SPECIES[TW?((x.i+TW)%6):pickFoe(x.i,S.realm,window.__stageN||0)],mx,ground,(x.f.boss?1.5:1.25)*Math.min(1.2,w/340),now,atk,hurt);
    c.fillStyle='rgba(0,0,0,.55)';c.fillRect(mx-52,ground-196,104,13);
    c.fillStyle='#5ac46a';c.fillRect(mx-51,ground-195,102*Math.max(0,fh),11);
    c.fillStyle='#fff';c.font='bold 11px sans-serif';c.textAlign='center';
@@ -332,9 +346,11 @@ show=function(res,msg){
   if(step.type==='banner'){
    c.fillStyle='rgba(0,0,0,'+(0.45*Math.sin(Math.min(1,p)*Math.PI))+')';c.fillRect(0,0,w,h);
    c.save();c.translate(w/2,h*.4);const sc=.8+Math.min(1,p*2)*.2;c.scale(sc,sc);
+   c.fillStyle='#ffe9b0';c.font='bold 30px serif';c.textAlign='center';
+   const bw2=Math.max(300,c.measureText(step.text).width+64);
    c.fillStyle='#2c1a10';c.strokeStyle='#c9a44a';c.lineWidth=2;
-   c.beginPath();c.roundRect(-150,-30,300,60,10);c.fill();c.stroke();
-   c.fillStyle='#ffe9b0';c.font='bold 30px serif';c.textAlign='center';c.fillText(step.text,0,11);c.restore();
+   c.beginPath();c.roundRect(-bw2/2,-30,bw2,60,10);c.fill();c.stroke();
+   c.fillStyle='#ffe9b0';c.fillText(step.text,0,11);c.restore();
   }
   if(!finished&&(si<steps.length-1||p<1))requestAnimationFrame(frame);
  }
@@ -354,17 +370,22 @@ show=function(res,msg){
    <div style="position:absolute;top:-17px;left:50%;transform:translateX(-50%);background:linear-gradient(180deg,#3a2a18,#241708);border:2px solid #c9a44a;border-radius:999px;padding:5px 22px;font-family:serif;font-weight:bold;letter-spacing:1px;color:#ffe9b0;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.6)">${window.__stageLabel||'Stage'}</div>
    <div style="font-size:34px;color:#ffd94a">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div>
    <h3 style="margin:4px">${stars===3?'PERFECT':'Victory'}</h3>${window.lootGrid?lootGrid(parseLoot(msg)):'<p>'+msg+'</p>'}
-   <div style="display:flex;gap:10px;justify-content:center">${btn('close','Main',true)}${window.__autoNext?btn('nextstage','Next Stage',true,'go'):''}</div>${window.__autoNext?'<p id="autonext" style="color:#ffe9b0">Next stage in 10s - tap Main to stay</p>':''}</div>`;
+   <div style="display:flex;gap:10px;justify-content:center">${btn('close','Main',true)}${window.__autoNext?btn('nextstage',TW?'Next Floor':'Next Stage',true,'go'):''}</div>${window.__autoNext?'<p id="autonext" style="color:#ffe9b0">Next '+(TW?'floor':'stage')+' in '+(TW?5:10)+'s - tap Main to stay</p>':''}</div>`;
    [523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,.22),i*110));
-  }else{wrap.remove();return}
+  }else{window.__autoNext=null;
+   e.innerHTML=`<div style="position:relative;background:linear-gradient(180deg,rgba(56,22,26,.96),rgba(26,10,14,.96));border:2px solid #b5443a;outline:1px solid rgba(255,190,170,.3);outline-offset:-7px;border-radius:18px;padding:22px 16px 16px;margin:0 22px;box-shadow:0 12px 40px rgba(0,0,0,.65)">
+   <div style="position:absolute;top:-17px;left:50%;transform:translateX(-50%);background:linear-gradient(180deg,#3a2a18,#241708);border:2px solid #c9a44a;border-radius:999px;padding:5px 22px;font-family:serif;font-weight:bold;letter-spacing:1px;color:#ffe9b0;white-space:nowrap">${window.__stageLabel||'Stage'}</div>
+   <h3 style="margin:4px">Defeated</h3><p>${TW?'The floor holds. Grow stronger, then climb again.':'Regroup and try again.'}</p>
+   <div style="display:flex;gap:10px;justify-content:center">${btn('close','Main',true)}</div></div>`;
+   return}
   const close=e.querySelector('[data-a="close"]');
   let autoT=null;
   if(close)close.onclick=()=>{if(autoT)clearInterval(autoT);window.__autoNext=null;wrap.remove();A.close()};
   const nb=e.querySelector('[data-a="nextstage"]');
   if(nb)nb.onclick=()=>{if(autoT)clearInterval(autoT);const cb=window.__autoNext;window.__autoNext=null;wrap.remove();if(cb)cb()};
-  if(res.win&&window.__autoNext){let left=10;const cb=window.__autoNext;
+  if(res.win&&window.__autoNext){let left=TW?5:10;const cb=window.__autoNext;
    autoT=setInterval(()=>{left--;const an=e.querySelector('#autonext');
-    if(an)an.textContent='Next stage in '+left+'s - tap Main to stay';
+    if(an)an.textContent='Next '+(TW?'floor':'stage')+' in '+left+'s - tap Main to stay';
     if(left<=0){clearInterval(autoT);window.__autoNext=null;wrap.remove();cb()}},1000)}
  }
  requestAnimationFrame(frame);

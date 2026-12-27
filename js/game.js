@@ -113,15 +113,17 @@ function render(){ensure();tick();header();const v=$('view');if(v)v.innerHTML=V[
 function reveal(i){modal(`<h3>New gear</h3>${itemBox(i)}${closeBtn}`);if(i.r>2)shake()}
 const A={
  tab:x=>tab=x,sub:x=>sub=x,realm:x=>S.realm=+x,hard:()=>S.hard^=1,
- mute:()=>S.mute=!S.mute,close:()=>{anim++;const m=$('modal');if(m)m.hidden=true},skip:()=>show.skip&&show.skip(),
+ mute:()=>S.mute=!S.mute,close:()=>{anim++;const m=$('modal');if(m)m.hidden=true;const f=$('fsbattle');if(f)f.remove()},skip:()=>show.skip&&show.skip(),
  daily:()=>{if(S.daily===today())return;S.daily=today();claim(dailyR())},
  patrol:()=>{const r=patrolR();S.patrolT=Date.now();bump('patrol');claim(r)},
  quest:id=>{const q=quests().find(q=>q.id===id);if(!q||!q.ok)return;if(id==='main')S.main++;else S.q.got[id]=1;claim(q.r)},
  stage:x=>{const n=+x,l=stageL(S.realm,n,S.hard);modal(`<h3>${REALMS[S.realm]} ${n}</h3><p>${n%2?'3 wild wisps':'2 wisps and a guardian'}, level ${l}. Power about ${fmt(power(foe(l,S.hard?CONFIG.hardPower:1)))}.</p><p>Rewards: gold, ore, EXP ${fmt((40+l*14)*(S.hard?CONFIG.hardReward:1))}, chance of gear. Costs ${CONFIG.stageCost} stamina.</p>${btn('fight:'+n,'Fight',S.stam>=CONFIG.stageCost,'go')} ${btn('close','Back')}`)},
  fight:x=>{if(S.stam<CONFIG.stageCost)return;const n=+x,h=S.hard,r=S.realm,l=stageL(r,n,h),m=h?CONFIG.hardPower:1,k=h?CONFIG.hardReward:1;S.stam-=CONFIG.stageCost;const res=fight([foe(l,m),foe(l,m),foe(l,m,n%2===0)]);let msg='';
   if(res.win){const w={gold:(60+l*4)*scale(l)*k,xp:(40+l*14)*k,ore:(3+R(4))*k};if(n%2===0)w.ember=30*k;gain(w);bump('win');S.done[h][r]=Math.max(S.done[h][r],n);msg=desc(w);if(n%2===0&&Math.random()<.5)msg+='. '+dropRune(l);if(Math.random()<.25){const i=makeItem(SLOTS[R(5)],roll());msg+='. Loot: '+RAR[i.r]+' '+NAMES[i.s]}}show(res,msg)},
- duel:x=>{if(S.q.arena>=CONFIG.arenaTries)return;S.q.arena++;const s=stats(),m=[.8,.95,1.1][+x]||1,f={hp:s.hp*m,atk:s.atk*m*.8,def:s.def*m,spd:s.spd*m,crit:s.crit},res=fight([f]);const w={ember:8+4*+x,gold:500*scale(S.lv)};if(res.win){gain(w);bump('win');S.rank=Math.min(499,S.rank+5+5*+x)}show(res,desc(w))},
- tower:()=>{window.__autoNext=()=>A.tower();const n=S.tower+1,res=fight([foe(n*3,1.1,n%5===0)]),w={gold:200*n*scale(n),ore:5+n,ember:3,xp:60*n};let extraMsg='';if(res.win){S.tower=n;gain(w);bump('win');if(n%2===0)extraMsg='. '+dropRune(n*3)}show(res,desc(w)+extraMsg)},
+ duel:x=>{if(S.q.arena>=CONFIG.arenaTries)return;S.q.arena++;window.__stageLabel='Arena Duel';const s=stats(),m=[.8,.95,1.1][+x]||1,f={hp:s.hp*m,atk:s.atk*m*.8,def:s.def*m,spd:s.spd*m,crit:s.crit},res=fight([f]);const w={ember:8+4*+x,gold:500*scale(S.lv)};if(res.win){gain(w);bump('win');S.rank=Math.min(499,S.rank+5+5*+x)}show(res,desc(w))},
+ tower:()=>{const n=S.tower+1;window.__towerFloor=n;window.__stageLabel='Endless Tower · Floor '+n;window.__autoNext=()=>A.tower();
+  const res=fight([foe(n*3,1.1,n%5===0)]),w={gold:200*n*scale(n),ore:5+n,ember:3,xp:60*n};let extraMsg='';
+  if(res.win){S.tower=n;gain(w);bump('win');save();if(n%2===0)extraMsg='. '+dropRune(n*3)}show(res,desc(w)+extraMsg)},
  craft:s=>{const c=craftCost();if(S.ore<CONFIG.craftOre||S.gold<c)return;S.ore-=CONFIG.craftOre;S.gold-=c;bump('craft');beep(440,.2);reveal(makeItem(s,roll()))},
  summon:t=>{if(S.ember<CONFIG.summonCost)return;S.ember-=CONFIG.summonCost;S.pity++;beep(660,.3);const r=roll(S.pity>=CONFIG.pity?2:0);if(r>=2)S.pity=0;if(t==='gear')return reveal(makeItem(SLOTS[R(5)],r));const n=R(PETS.length);S.pets[n]=(S.pets[n]||0)+1+r;modal(`<h3>${PETS[n][0]}</h3><p>Now level ${S.pets[n]}.</p>${closeBtn}`)},
  up:id=>{const i=S.inv.find(i=>i.id===+id);if(!i||i.plus>=15||S.gold<upCost(i))return;S.gold-=upCost(i);bump('up');if(Math.random()*100<CONFIG.upgradeRate[i.plus]){i.plus++;toast('Success +'+i.plus);beep(990,.2)}else{toast('Failed, level kept');beep(160,.2)}},
