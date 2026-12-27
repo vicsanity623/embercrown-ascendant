@@ -15,7 +15,8 @@ function kaiArt(k,size){const c=KCOL[k.r];size=size||54;
 const kaiBuff=k=>[10,20,35,55,85,125,180][k.r]; /* heavy: +10% .. +180% */
 const oldExtra=extra;
 extra=function(pct){oldExtra(pct);ensureKai();
- const k=S.kais.find(x=>x.id===S.kaiEq);if(k)pct[KSETS[k.set].st]+=kaiBuff(k)};
+ const k=S.kais.find(x=>x.id===S.kaiEq);if(k)pct[KSETS[k.set].st]+=kaiBuff(k);
+ if(S.absorb)for(const st in S.absorb)pct[st]+=S.absorb[st]};
 /* summon: runes and Kai only, no gear, no pets */
 const COST=150;
 function rollKai(){ensureKai();S.pity++;
@@ -60,7 +61,7 @@ A.kaiview=id=>{ensureKai();const k=S.kais.find(x=>x.id===+id);if(!k)return;
   <p><small>${KSETS[k.set].ab}</small></p></div>
   <p>Equipped: ${eq?`<b style="color:${KCOL[eq.r]}">${KRAR[eq.r]} ${KSETS[eq.set].n}</b> (+${kaiBuff(eq)}% ${KSETS[eq.set].st.toUpperCase()})`:'none'}</p>
   ${isEq?'<p>This Kai is equipped.</p>':`<p>CP ${fmt(before.cp)} → <b style="color:${dcp>=0?'#5ee06a':'#ff8a8a'}">${fmt(after.cp)} (${dcp>=0?'+':''}${dcp})</b></p>${rows}`}
-  <p>${isEq?btn('close','Close',true,'go'):btn('kaiwear:'+k.id,'Equip',true,'go')+' '+btn('close','Close')}</p>`)};
+  <p>${isEq?btn('close','Close',true,'go'):btn('kaiwear:'+k.id,'Equip',true,'go')+' '+btn('kaiabsorb:'+k.id,'Absorb (+'+fmt(absorbOre(k.r))+' ore, +'+fmt(absorbGold(k.r))+' gold, +'+(kaiBuff(k)/10)+'% '+KSETS[k.set].st.toUpperCase()+' forever)')+' '+btn('close','Close')}</p>`)};
 /* gacha merge: 3 identical Kai (same set + rarity) -> 1 of the next
    rarity. Common merge 1K ore + 200 gold; ore x3 and gold x4 per
    rarity step. The equipped Kai is never consumed. */
@@ -166,3 +167,23 @@ A.kaigrind=id=>{ensureKai();const k=S.kais.find(x=>x.id===+id);
  confirmBox('Grind '+KSETS[k.set].n+' Kai','<p>'+KRAR[k.r]+' Kai destroyed for <b>'+kaiEmbers(k)+' embers</b>.</p>','Grind',
  ()=>{S.kais=S.kais.filter(x=>x.id!==k.id);S.ember+=kaiEmbers(k);
   toast('+'+kaiEmbers(k)+' embers');save();render()})};
+
+/* Absorb: consume an unequipped Kai for ore+gold (funds merges) and a
+   permanent +10% of its boost. Diminishing: absorb total per stat caps
+   at +100%, gains halve past +50% — a week-scale grind, not a shortcut. */
+const absorbOre=r=>[200,600,1800,5400,16200,48600,145800][r];
+const absorbGold=r=>[1000,4000,16000,64000,256000,1024000,4096000][r];
+A.kaiabsorb=id=>{ensureKai();const k=S.kais.find(x=>x.id===+id);
+ if(!k||k.id===S.kaiEq)return;
+ const st=KSETS[k.set].st;
+ confirmBox('Absorb '+KRAR[k.r]+' '+KSETS[k.set].n+'?',
+  'Consumes this Kai forever. Gain +'+fmt(absorbOre(k.r))+' ore, +'+fmt(absorbGold(k.r))+' gold, and permanent +'+(kaiBuff(k)/10)+'% '+st.toUpperCase()+' (absorb total caps at +100% per stat, gains halve past +50%).',
+  'Absorb',()=>{
+   const before=statSnap();
+   S.kais=S.kais.filter(x=>x.id!==k.id);
+   S.ore=(S.ore||0)+absorbOre(k.r);S.gold+=absorbGold(k.r);
+   S.absorb=S.absorb||{};const cur=S.absorb[st]||0;
+   let gain=kaiBuff(k)/10;if(cur>=50)gain/=2;
+   S.absorb[st]=Math.min(100,cur+gain);
+   save();render();showStatChange(before,'Absorbed','+'+fmt(absorbOre(k.r))+' ore · +'+fmt(absorbGold(k.r))+' gold');
+  })};

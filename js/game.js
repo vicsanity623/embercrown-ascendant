@@ -49,7 +49,7 @@ function stats(){ensure();const k=scale(S.lv),s={hp:200*k,atk:22*k,def:6*k,spd:1
  for(const a of['hp','atk','def','spd'])s[a]*=1+pct[a]/100;
  const rawCrit=s.crit+pct.crit*.5;s.crit=Math.min(80,rawCrit);
  /* crit over the 80% cap is never wasted: overflow converts to ATK */
- s.critOver=Math.max(0,rawCrit-80);if(s.critOver>0)s.atk*=1+s.critOver*.5/100;
+ s.critOver=Math.max(0,rawCrit-80);if(s.critOver>0)s.atk*=1+Math.min(50,30*Math.log10(1+s.critOver/10))/100; /* diminishing, capped */
  return s}
 const power=(s=stats())=>s.hp/8+s.atk*2+s.def*2+s.spd+s.crit*5;
 const statSnap=()=>{const s=stats();return{...s,cp:power(s)}};
