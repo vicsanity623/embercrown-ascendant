@@ -20,8 +20,8 @@ function initTS(){
  const TS=[-73.9855,40.7580];
  tsMap=new maplibregl.Map({container:tsHolder,
   style:'https://tiles.openfreemap.org/styles/dark',
-  center:TS,zoom:17.4,minZoom:17.4,maxZoom:17.4,
-  pitch:62,maxPitch:62,bearing:-18,attributionControl:{compact:true},
+  center:TS,zoom:18.1,minZoom:18.1,maxZoom:18.1,
+  pitch:70,maxPitch:70,bearing:-18,attributionControl:{compact:true},
   maxBounds:[[-74.023,40.729],[-73.948,40.787]]});
  tsMap.scrollZoom.disable();tsMap.boxZoom.disable();
  tsMap.doubleClickZoom.disable();tsMap.dragPan.disable();
@@ -37,11 +37,11 @@ function initTS(){
    source:'openmaptiles','source-layer':'building',
    filter:['!=',['get','hide_3d'],true],
    paint:{'fill-extrusion-color':['interpolate',['linear'],['get','render_height'],
-     0,'#1c2a47',60,'#2a3560',160,'#3a2a63',320,'#5b3a8a'],
-    'fill-extrusion-height':['get','render_height'],
+     0,'#24365c',60,'#33477a',160,'#4c3480',320,'#7c4dbd'],
+    'fill-extrusion-height':['*',['get','render_height'],2.4],
     'fill-extrusion-base':['get','render_min_height'],
     'fill-extrusion-opacity':.96}},label&&label.id);
-  tsMap.resize()})}
+  if(tsMap.setFog)tsMap.setFog({color:'#0d1526','high-color':'#1c2447','horizon-blend':.08});tsMap.resize()})}
 function scene(){return '<div id="tsmap"></div>'}
 const spot=(a,x,y,t,dot)=>`<button class="spot ${dot?'dot':''}" data-a="${a}" style="left:${x}%;top:${y}%">${t}</button>`;
 V.home=function(){return `<div class="scene"><div class="quests">${quests().map(q=>`<button data-a="quest:${q.id}" class="${q.ok?'ok':''}" ${q.ok?'':'disabled'}><span>${q.t}</span><b>${q.ok?'Claim':''}</b></button>`).join('')}</div>${scene()}`
