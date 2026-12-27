@@ -41,9 +41,6 @@ window.lootGrid=function(t){
   .map(x=>row(matIcon(x),x,agg[x]>1?'x'+agg[x]:'','spec'));
  const html=sec('REWARDS',rew)+sec('INGREDIENTS',ing)+sec('SPECIAL DROPS',spec);
  return html?`<div class="lootlist">${html}</div>`:'<p>No rewards.</p>';
-};for(const x of t.extra){const m=x.match(/^(.*?) x(\d+)$/);if(m)agg[m[1]]=(agg[m[1]]||0)+ +m[2];else agg[x]=(agg[x]||0)+1}
- for(const x in agg)cells.push(`<div class="lootcell">${matIcon(x)}<b>${agg[x]>1?'x'+agg[x]:''}</b><small>${x}</small></div>`);
- return cells.length?`<div class="lootgrid">${cells.join('')}</div>`:'<p>No rewards.</p>';
 };
 const style=document.createElement('style');
 style.textContent='#modal{align-items:flex-start;padding-top:calc(env(safe-area-inset-top,0px) + 118px);padding-bottom:104px}#modal>div{max-height:calc(100dvh - 232px);overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y}#modal>div>p:last-child{position:sticky;bottom:0;background:linear-gradient(transparent,#cfb176 30%);padding:14px 0 4px;margin:0}.lootlist{text-align:left;margin:8px 0}.lootsec{font:700 12px Georgia,serif;letter-spacing:.18em;color:#f0c94a;margin:12px 2px 5px}.lootrow{display:flex;align-items:center;gap:10px;background:linear-gradient(180deg,#232c4a,#161f38);border:1px solid #3a4a75;border-left:3px solid #c9a44a;border-radius:8px;padding:4px 12px 4px 6px;margin:4px 0;color:#e8ecff}.lootrow svg{width:28px;height:28px;flex:none}.lootrow span{flex:1;font-size:15px}.lootrow b{color:#ffe9b0;font-size:16px}.lootrow.rew{border-left-color:#f0c94a}.lootrow.spec{border-left-color:#c9a8ff}';
