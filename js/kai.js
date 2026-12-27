@@ -55,9 +55,13 @@ V.hero=function(){ensureKai();let h=oldHero();
  const eq=S.kais.find(k=>k.id===S.kaiEq);
  const list=S.kais.slice().sort((a,b)=>b.r-a.r).map(k=>
   `<button class="item" style="--c:${KCOL[k.r]};border-color:${KCOL[k.r]}" data-a="kaiwear:${k.id}">${kaiArt(k,44)}<br>${KSETS[k.set].n}<br><small style="color:${KCOL[k.r]}">${KRAR[k.r]}</small><br><b>+${kaiBuff(k)}% ${KSETS[k.set].st.toUpperCase()}</b>${S.kaiEq===k.id?'<br>EQUIPPED':''}</button>`).join('');
- return h+`<div class="card"><h3>Kai ${eq?'- '+KSETS[eq.set].n+' ('+KRAR[eq.r]+')':'- none equipped'}</h3>
- ${eq?`<p><small>${KSETS[eq.set].ab}</small></p>`:''}
- ${S.kais.length?`<div class="grid">${list}</div>`:'<p>No Kai yet. Summon one in Workshop - Summon.</p>'}</div>`};
+ const kaiCard=`<div class="card kai-card"><h3>Kai ${eq?'- '+KSETS[eq.set].n+' ('+KRAR[eq.r]+')':'- none equipped'}</h3>
+ ${eq?`<p style="margin:2px 0 6px"><small>${KSETS[eq.set].ab}</small></p>`:''}
+ ${S.kais.length?`<div class="grid kai-grid">${list}</div>`:'<p>No Kai yet. Summon one in Workshop - Summon.</p>'}</div>`;
+ /* Kai swaps sit right under the hero stage, not buried below
+    stats, companions and save */
+ const marker='<div class="card"><h3>Stats</h3>';
+ return h.includes(marker)?h.replace(marker,kaiCard+marker):h+kaiCard};
 /* shop: 3 milestone daily packages only */
 const MILES=[{lv:100,ember:50,gold:5000},{lv:250,ember:120,gold:25000},{lv:400,ember:300,gold:100000}];
 A.win=(function(old){return k=>{if(k!=='shop')return old(k);

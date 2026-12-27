@@ -97,14 +97,14 @@ const V={
   const list=[...S.inv].sort((a,c)=>c.r-a.r||val(c)-val(a));
   if(sub==='craft')b=`<p>Cost: ${CONFIG.craftOre} ore and ${fmt(craftCost())} gold. Random rarity and sub-stat; better gear equips itself.</p><div class="grid">`+SLOTS.map(s=>btn('craft:'+s,svg(s)+'<br>'+s,S.ore>=CONFIG.craftOre&&S.gold>=craftCost())).join('')+`</div><p>Collection ${new Set(S.inv.map(i=>i.s+i.r)).size}/25 kinds held</p>`;
   if(sub==='summon')b=`<p>Embers buy pulls. Rare or better guaranteed within ${CONFIG.pity} (${S.pity}/${CONFIG.pity}).</p>`+btn('summon:gear','Summon gear ('+CONFIG.summonCost+')',S.ember>=CONFIG.summonCost,'go')+btn('summon:pet','Summon pet ('+CONFIG.summonCost+')',S.ember>=CONFIG.summonCost,'go');
-  if(sub==='upgrade')b='<div class="grid">'+list.map(i=>itemBox(i,i.plus<15?btn('up:'+i.id,CONFIG.upgradeRate[i.plus]+'% '+fmt(upCost(i)),S.gold>=upCost(i)):'Max')).join('')+'</div>';
-  if(sub==='grind')b='<p>Dismantle unequipped gear into ore.</p>'+btn('grindall','Grind all unequipped Common and Fine')+'<div class="grid">'+list.filter(i=>S.eq[i.s]!==i.id).map(i=>itemBox(i,btn('grind:'+i.id,'Grind'))).join('')+'</div>';
+  if(sub==='upgrade')b='<div class="grid ws-grid">'+list.map(i=>itemBox(i,i.plus<15?btn('up:'+i.id,CONFIG.upgradeRate[i.plus]+'% '+fmt(upCost(i)),S.gold>=upCost(i)):'Max')).join('')+'</div>';
+  if(sub==='grind')b='<p>Dismantle unequipped gear into ore.</p>'+btn('grindall','Grind all unequipped Common and Fine')+'<div class="grid ws-grid">'+list.filter(i=>S.eq[i.s]!==i.id).map(i=>itemBox(i,btn('grind:'+i.id,'Grind'))).join('')+'</div>';
   if(sub==='synthesis'){const q=S.synq||[];b='<p>Three unequipped items of one rarity become one of the next. Gold is spent now; the result finishes on its timer.</p><div class="row">'+[0,1,2,3].map(r=>{const n=spare(r).length,g=CONFIG.synGold[r];
    return btn('syn:'+r,`${RAR[r]} ${n}/3<br><small>${fmt(g)} gold · ${durS(CONFIG.synTime[r])}</small>`,n>=3&&S.gold>=g)}).join('')+'</div>'
    +(q.length?'<p><b>Waiting</b></p>'+q.map((e,i)=>{const left=e.end-Date.now();
     return `<div class="row line"><span>${RAR[e.r]} to ${RAR[e.r+1]} · ${NAMES[e.s]}</span><button class="synclaim" data-a="synclaim:${i}" data-end="${e.end}" ${left>0?'disabled':''}>${left>0?mmss(Math.ceil(left/1000)):'CLAIM'}</button></div>`}).join(''):'')}
   if(sub==='rune')b=runeView();
-  return card('Workshop',`<div class="row">${tabs}</div>${b}`)},
+  return card('Workshop',`<div class="row ws-tabs">${tabs}</div>${b}`)},
  arena(){const left=CONFIG.arenaTries-S.q.arena;return bossView()+card('Arena, rank '+Math.max(1,500-S.rank),`<p>${left} challenges left today. Wins climb the ladder.</p>`+['Squire Brann','Huntress Ilse','Warden Oke'].map((n,i)=>btn('duel:'+i,n+' ('+fmt(power()*[.8,.95,1.1][i])+')',left>0)).join(''))+card('Endless tower',`<p>Floor ${S.tower+1}. Rewards grow each floor.</p>`+btn('tower','Climb',true,'go'))},
  hero(){const s=stats();return card('Stats',Object.entries(s).map(([k,v])=>`${k.toUpperCase()} ${fmt(v)}`).join(', ')+`<p>${S.pts} points (each +1%)</p>`+Object.keys(S.al).map(k=>btn('al:'+k,k+' '+S.al[k],S.pts>0)).join('')+btn('respec','Free respec'))
   +card('Gear (tap to equip)','<div class="grid">'+[...S.inv].sort((a,b)=>b.r-a.r).map(i=>itemBox(i,btn('equip:'+i.id,S.eq[i.s]===i.id?'Worn':'Equip',S.eq[i.s]!==i.id))).join('')+'</div>')

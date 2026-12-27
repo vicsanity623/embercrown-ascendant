@@ -8,33 +8,33 @@ function matIcon(m,size){if(window.ncMat&&ncMat(m,size||40))return ncMat(m,size|
  return `<svg viewBox="0 0 34 34" width="${size}" height="${size}"><path d="${SHAPES[h%6]}" fill="${HUES[h%8]}" stroke="#2a1f14" stroke-width="1.5"/><path d="M11 10 l5-4" stroke="rgba(255,255,255,.7)" stroke-width="2.5" stroke-linecap="round"/></svg>`}
 const style=document.createElement('style');
 style.textContent=`
-.nc{background:linear-gradient(180deg,#241a2e,#171020);border:2px solid #6a5230;border-radius:12px;padding:10px;color:#e8dcc0}
-.nc-tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-bottom:8px}
-.nc-tabs button{background:#2e2438;border:1px solid #55452c;border-radius:6px;padding:8px 0;color:#cbb98a;position:relative}
+.nc{background:linear-gradient(180deg,#241a2e,#171020);border:2px solid #6a5230;border-radius:12px;padding:8px;color:#e8dcc0}
+.nc-tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-bottom:6px}
+.nc-tabs button{background:#2e2438;border:1px solid #55452c;border-radius:6px;padding:4px 0;min-height:34px;color:#cbb98a;position:relative}
 .nc-tabs button.on{background:linear-gradient(180deg,#8a5a3a,#6a4028);color:#ffe9b0}
-.nc-tabs svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:2}
-.nc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.nc-tile{position:relative;aspect-ratio:.92;background:radial-gradient(circle at 50% 38%,#3a2c4a,#1c1428 75%);border:2px solid;border-radius:8px;color:#fff;padding:4px;overflow:visible}
-.nc-tile svg{width:62%;height:auto;stroke-width:1.6}
+.nc-tabs svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:2}
+.nc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.nc-tile{position:relative;min-height:62px;background:radial-gradient(circle at 50% 38%,#3a2c4a,#1c1428 75%);border:2px solid;border-radius:8px;color:#fff;padding:4px;overflow:visible}
+.nc-tile svg{width:36px;height:36px;stroke-width:1.6}
 .nc-tile .st{position:absolute;right:5px;bottom:4px;text-align:right;font-size:11px;line-height:1.1;text-shadow:0 1px 2px #000}
 .nc-tile .st b{display:block;font-size:15px}
 .nc-tile.locked{filter:grayscale(.7) brightness(.75)}
 .nc-tile .lock{position:absolute;inset:auto 0 22% 0;font-size:12px;color:#e8dcc0;text-shadow:0 1px 3px #000}
 .nc-tile.sel{box-shadow:0 0 0 2px #ffe94a,0 0 16px #ffe94a88}
-.nc-detail{margin-top:10px;background:#1e1628;border:1px solid #6a5230;border-radius:10px;padding:12px}
-.nc-detail h3{text-align:center;margin:2px 0 8px;color:#ffe9b0}
-.nc-row{background:#2c2138;border-radius:5px;padding:6px 10px;margin:4px 0;font-size:14px}
-.nc-ings{display:flex;gap:8px;justify-content:center;margin:12px 0}
-.nc-ing{background:#241a30;border:2px solid #55452c;border-radius:8px;padding:6px 8px;text-align:center;color:#e8dcc0;min-width:64px}
+.nc-detail{margin-top:7px;background:#1e1628;border:1px solid #6a5230;border-radius:10px;padding:8px 10px}
+.nc-detail h3{text-align:center;margin:0 0 5px;font-size:17px;color:#ffe9b0}
+.nc-row{background:#2c2138;border-radius:5px;padding:3px 9px;margin:3px 0;font-size:13px}
+.nc-ings{display:flex;gap:6px;justify-content:center;margin:7px 0}
+.nc-ing{background:#241a30;border:2px solid #55452c;border-radius:8px;padding:3px 6px;min-height:0;text-align:center;color:#e8dcc0;min-width:56px}
 .nc-ing.short{border-color:#e0483a}.nc-ing b{display:block;font-size:13px}.nc-ing .have{color:#8fe08a}.nc-ing.short .have{color:#ff8a7a}
-.nc-craft{width:100%;padding:14px;font-size:19px;font-weight:bold;background:linear-gradient(180deg,#ffe9a0,#f0b94a);border:none;border-radius:8px;color:#4a2c08}
+.nc-craft{width:100%;padding:9px;font-size:17px;font-weight:bold;background:linear-gradient(180deg,#ffe9a0,#f0b94a);border:none;border-radius:8px;color:#4a2c08}
 .nc-craft:disabled{filter:grayscale(.8) brightness(.7)}
 .acq-row{display:flex;justify-content:space-between;width:100%;padding:12px;margin:6px 0;background:#2c2138;color:#ffe9b0;border:1px solid #6a5230;border-radius:8px;font-size:16px}`;
 document.head.append(style);
 function detail(r){
  const [lo,hi]=range(r),open=isOpen(r),cost=missing(r),can=S.gold>=fee(r)&&S.ember>=cost;
  const ings=r.need.map(([m,n])=>{const have=S.mats[m]||0;
-  return `<button class="nc-ing ${have<n?'short':''}" data-a="acq:${m}">${matIcon(m,38)}<b><span class="have">${have}</span>/${n}</b></button>`}).join('');
+  return `<button class="nc-ing ${have<n?'short':''}" data-a="acq:${m}">${matIcon(m,30)}<b><span class="have">${have}</span>/${n}</b></button>`}).join('');
  return `<div class="nc-detail"><h3>${r.name}</h3>
  <div class="nc-row">${STAT[r.s].toUpperCase()} ${fmt(lo)} - ${fmt(hi)}</div>
  <div class="nc-row">Sub-stat +${(r.r+1)*2} to ${(r.r+1)*5}% (20% each)</div>
@@ -56,10 +56,10 @@ V.forge=function(){if(sub!=='craft')return oldForge();book();
   ${icon(r)}<span class="st">${STAT[r.s].toUpperCase()}<b>${fmt((lo+hi)/2)}</b></span>
   ${open?'':`<span class="lock">Stage ${r.st}</span>`}${qTarget&&qTarget.id===r.id?'<span class="qbubble"></span>':''}</button>`}).join('');
  const r=RECIPES.find(x=>x.id===sel&&x.s===slotTab)||RECIPES.find(x=>x.s===slotTab);
- return `<div class="row">${tabs}</div><div class="nc">
+ return `<div class="row ws-tabs">${tabs}</div><div class="nc">
  <div class="nc-tabs">${slotTabs}</div>
  <div class="nc-grid">${tiles}</div>
- <p style="margin:8px 2px 0"><small>Completion ${Object.keys(S.crafted).length}/${RECIPES.length} · Order of unlocking</small></p>
+ <p style="margin:5px 2px 0"><small>Completion ${Object.keys(S.crafted).length}/${RECIPES.length} · Order of unlocking</small></p>
  ${detail(r)}</div>`};
 A.selrec=id=>{sel=id;render()};
 A.docraft=id=>{const r=RECIPES.find(x=>x.id===id);if(r)forge(r)};
