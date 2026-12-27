@@ -25,8 +25,8 @@ A.patrol=()=>{ensureAP();const pot=Math.min(36,Math.floor(hours()*3));oldPatrol(
 /* loot art: one drawn icon per material, deterministic shape+color */
 const SHAPES=['M17 3 L29 14 L24 30 L10 30 L5 14 Z','M17 3 Q30 14 26 26 Q17 33 8 26 Q4 14 17 3','M6 28 L14 6 L22 18 L28 8 L28 28 Z','M17 4 a13 13 0 1 0 .1 0 M17 11 a6 6 0 1 0 .1 0','M8 6 h18 v18 h-18 Z M13 11 h8 v8 h-8 Z','M17 3 L21 13 L32 14 L23 21 L26 32 L17 25 L8 32 L11 21 L2 14 L13 13 Z'];
 const HUES=['#ff9a52','#8fe3ff','#a6d977','#e8c87a','#9fb0c8','#c9a8ff','#ff7a9a','#7ae0c8','#ff5a5a','#5ad0ff','#d8ff5a','#ffb0e8'];
-function matIcon(m){let h=0;for(const ch of m)h=(h*31+ch.charCodeAt(0))>>>0;
- return `<svg viewBox="0 0 34 34" width="40" height="40"><path d="${SHAPES[h%6]}" fill="${HUES[(h>>4)%12]}" stroke="#2a1f14" stroke-width="1.5"/><path d="M11 10 l5-4" stroke="rgba(255,255,255,.7)" stroke-width="2.5" stroke-linecap="round"/></svg>`}
+function matIcon(m){if(window.matIcon&&window.matIcon!==matIcon)return window.matIcon(m);
+ return `<svg viewBox="0 0 34 34" width="40" height="40"><circle cx="17" cy="17" r="12" fill="#c9a44a"/></svg>`}
 const CUR={gold:['Gold','#f0c94a'],xp:['EXP','#7ae08a'],ore:['Ore','#b8c4d8'],ember:['Embers','#ff8a3a']};
 window.lootGrid=function(t){
  const row=(icon,name,qty,cls)=>`<div class="lootrow ${cls||''}">${icon}<span>${name}</span><b>${qty}</b></div>`;
