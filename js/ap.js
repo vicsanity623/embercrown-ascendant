@@ -14,6 +14,7 @@ A.apmenu=()=>{ensureAP();const g=gauge(),free=g>=1;
  <div class="bar"><i style="width:${S.stam/CONFIG.stamina*100}%"></i></div>
  <p>${btn('apuse','Use AP Potion (full refill)',S.apPot>0&&S.stam<CONFIG.stamina,'go')}
  ${btn('apfree',free?"Claim free refill + Adventurer's Shard":'Free refill in '+remain(EIGHT-(Date.now()-S.freeAt)),free)}
+ ${typeof adBtn==='function'?adBtn('refill_shard'):''} ${typeof adBtn==='function'?adBtn('ap_refill'):''}
  <p><small>Free refill gauge (8h) - claim for a full refill plus 1 Adventurer's Shard, the only way to upgrade Adventurer's Rune (1 shard per level, forever)</small></p>
  <div class="bar"><i style="width:${g*100}%"></i></div>
  ${btn('close','Close')}</p>`)};
