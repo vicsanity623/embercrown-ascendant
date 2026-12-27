@@ -4,7 +4,7 @@
 window.cpBanner=function(before,after,title,note){
  const d=Math.round(after.cp-before.cp);
  const rows=['hp','atk','def','spd','crit'].map(k=>[k,after[k]-before[k]])
-  .filter(x=>Math.abs(x[1])>=.5);
+  .filter(x=>Math.abs(x[1])>=(x[0]==='crit'?.1:.5));
  if(!d&&!rows.length&&!title&&!note)return;
  const statFmt=(k,v)=>k==='crit'?v.toFixed(1)+'%'
   :Math.abs(v)>=1000?fmt(v):String(Math.round(v*10)/10);
@@ -36,7 +36,10 @@ function wrapCP(name,titleFn){
   cpBanner(before,after,titleFn?titleFn(lv):null);
   return r};
 }
-wrapCP('equip');wrapCP('unequip');wrapCP('al');wrapCP('respec');
+wrapCP('equip');wrapCP('unequip');wrapCP('respec');
+/* stat points always banner, even at crit cap (overflow -> ATK) */
+(function(){const orig=A.al;A.al=function(k){const before=snap();const r=orig(k);const after=snap();
+ cpBanner(before,after,null,(k==='crit'&&after.crit>=80)?'CRIT capped 80% — overflow boosts ATK':'');return r}})();
 /* Workshop upgrade, rune upgrade/equip and Kai swap call
    showStatChange() themselves so they can title the banner. */
 /* level up anywhere gain() runs */

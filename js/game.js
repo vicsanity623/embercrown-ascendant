@@ -46,7 +46,11 @@ function stats(){ensure();const k=scale(S.lv),s={hp:200*k,atk:22*k,def:6*k,spd:1
  extra(pct);
  PETS.forEach((p,n)=>{if(S.pets[n])pct[p[1]]+=3+S.pets[n]});
  for(const a in S.al)pct[a]+=S.al[a];
- for(const a of['hp','atk','def','spd'])s[a]*=1+pct[a]/100;s.crit=Math.min(80,s.crit+pct.crit*.5);return s}
+ for(const a of['hp','atk','def','spd'])s[a]*=1+pct[a]/100;
+ const rawCrit=s.crit+pct.crit*.5;s.crit=Math.min(80,rawCrit);
+ /* crit over the 80% cap is never wasted: overflow converts to ATK */
+ s.critOver=Math.max(0,rawCrit-80);if(s.critOver>0)s.atk*=1+s.critOver*.5/100;
+ return s}
 const power=(s=stats())=>s.hp/8+s.atk*2+s.def*2+s.spd+s.crit*5;
 const statSnap=()=>{const s=stats();return{...s,cp:power(s)}};
 /* level-up style before -> after banner; note shows only when the
