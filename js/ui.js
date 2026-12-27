@@ -9,16 +9,56 @@ let lastXp=0;
 header=function(){const e=$('top');if(!e)return;const p=Math.min(100,S.xp/need()*100);
  e.innerHTML=`<div class="hb"><div class="face" style="flex:none">${KNIGHT}<span class="lv">${S.lv}</span></div><div><div class="row"><b>Power ${fmt(power())}</b><button data-a="mute">${S.mute?'Sound off':'Sound on'}</button></div><div class="bar" title="EXP"><i style="width:${lastXp}%"></i></div></div></div><div class="pills">`+[['stam',S.stam+'/'+CONFIG.stamina],['gold',fmt(S.gold)],['ore',fmt(S.ore)],['ember',fmt(S.ember)]].map(([k,v])=>`<span class="pill" title="${k}">${CUR[k]}${v}</span>`).join('')+'</div>';
  const i=e.querySelector('.bar i');if(i&&lastXp!==p){void i.offsetWidth;i.style.width=p+'%'}lastXp=p};
-function scene(){let em='';for(let i=0;i<16;i++)em+=`<circle class="em" cx="${(i*67)%350+5}" cy="${380+(i*29)%60}" r="${1+i%3*.7}" style="animation-delay:-${i*.37}s"/>`;
- const house=(x,y,roof)=>`<path fill="#2a2038" d="M${x} ${y}h100v70H${x}z"/><path fill="${roof}" d="M${x-10} ${y}l60-42 60 42z"/><path fill="#ffcf6a" d="M${x+12} ${y+18}h18v18h-18zM${x+70} ${y+18}h18v18h-18z"/>`;
- return `<svg viewBox="0 0 360 440" role="img" aria-label="Village at dusk"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#151d48"/><stop offset=".6" stop-color="#6b4a86"/><stop offset="1" stop-color="#e58a5c"/></linearGradient><radialGradient id="glow"><stop stop-color="#ffb347"/><stop offset="1" stop-color="#ff6a00" stop-opacity="0"/></radialGradient></defs>
-<path fill="url(#sky)" d="M0 0h360v440H0z"/><circle cx="290" cy="55" r="24" fill="#fff0c4"/><path fill="#39406e" d="M0 210L70 90l55 85 60-105 80 120 45-60 50 75v70H0z"/><path fill="#252b50" d="M0 230q90-55 180-10t180-20v240H0z"/><path fill="#20352c" d="M0 295q100-30 190 0t170-10v155H0z"/>
-<path fill="#8d86a6" d="M205 175q55-40 120 0v55H205z"/><path fill="#252b50" d="M218 230v-22q9-18 18 0v22zm28 0v-27q19-30 38 0v27zm48 0v-22q9-18 18 0v22z"/>
-${house(35,255,'#7a2f35')}${house(230,315,'#2f5f7a')}<circle cx="85" cy="310" r="55" fill="url(#glow)"/><path fill="#ff9c33" d="M70 325v-18q15-24 30 0v18z"/><path fill="#1a1424" d="M112 225h18v-45h-18z"/>
-<path fill="#c9a46a" d="M150 440q10-70 30-110t-5-70h15q35 50 10 90t0 90z" opacity=".5"/><path fill="#6a4324" d="M65 385h50v30H65z"/><path fill="#e9b949" d="M65 385q25-28 50 0zM86 388h8v14h-8z"/>${em}</svg>`}
+function scene(){
+ /* Elden Earth village: isometric rarity tile grid, dark streets,
+    lit buildings, micro cloaked dudes wandering the plots. */
+ const TILE=['#123a4a','#0e2f3f','#173a2e','#2a2150','#123a4a','#0e2f3f',
+  '#0e7490','#b45309','#6d28d9','#166534','#123a4a','#0e2f3f','#991b1b','#173a2e'];
+ let tiles='';
+ for(let r=0;r<9;r++)for(let c=0;c<7;c++){
+  const x=20+c*52+(r%2?26:0)-26,y=252+r*23;
+  const col=TILE[(r*7+c*3)%TILE.length];
+  tiles+=`<polygon points="${x},${y} ${x+26},${y+13} ${x},${y+26} ${x-26},${y+13}" fill="${col}" stroke="#0b1220" stroke-width="2"/>`}
+ const dude=(x,y,cloak,dur,dx)=>`<g><animateTransform attributeName="transform" type="translate" values="0 0;${dx} ${dx/3};0 0" dur="${dur}s" repeatCount="indefinite"/>
+  <path fill="${cloak}" d="M${x} ${y} q7 5 8 16 q0 4 2 6 q-10 -2 -20 0 q2 -2 2 -6 q1 -11 8 -16z"/>
+  <ellipse cx="${x}" cy="${y+9}" rx="4" ry="5" fill="#07040a"/>
+  <circle cx="${x+1.6}" cy="${y+8.5}" r=".9" fill="#ffe9b0"/></g>`;
+ const bldg=(x,y,w,h,roof,wall)=>`<g>
+  <polygon points="${x},${y} ${x+w/2},${y-16} ${x+w},${y} ${x+w/2},${y+14}" fill="${roof}"/>
+  <polygon points="${x},${y} ${x+w/2},${y+14} ${x+w/2},${y+14+h} ${x},${y+h}" fill="${wall}"/>
+  <polygon points="${x+w},${y} ${x+w/2},${y+14} ${x+w/2},${y+14+h} ${x+w},${y+h}" fill="${wall}" opacity=".72"/>
+  <rect x="${x+w*.18}" y="${y+h*.34}" width="9" height="11" fill="#ffcf6a"/>
+  <rect x="${x+w*.66}" y="${y+h*.34}" width="9" height="11" fill="#ffcf6a"/>
+  <path d="M${x+w/2-7} ${y+14+h} v-16 q7 -8 14 0 v16z" fill="#ffb347"/></g>`;
+ let em='';for(let i=0;i<16;i++)em+=`<circle class="em" cx="${(i*67)%350+5}" cy="${380+(i*29)%60}" r="${1+i%3*.7}" style="animation-delay:-${i*.37}s"/>`;
+ return `<svg viewBox="0 0 360 440" role="img" aria-label="Elden village tile map"><defs>
+ <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#0d1526"/><stop offset=".55" stop-color="#1c2447"/><stop offset="1" stop-color="#2a2150"/></linearGradient>
+ <radialGradient id="glow"><stop stop-color="#ffb347"/><stop offset="1" stop-color="#ff6a00" stop-opacity="0"/></radialGradient></defs>
+ <path fill="url(#sky)" d="M0 0h360v440H0z"/>
+ <circle cx="302" cy="52" r="24" fill="#fff0c4"/>
+ <path fill="#1a2440" d="M0 190L70 84l55 84 60-104 80 118 45-58 50 72v54H0z"/>
+ <path fill="#141e33" d="M0 226q90-52 180-10t180-18v42H0z"/>
+ ${tiles}
+ <path d="M168 440 Q176 360 186 300 Q196 244 210 206" stroke="#0a0f1c" stroke-width="26" fill="none"/>
+ <path d="M168 440 Q176 360 186 300 Q196 244 210 206" stroke="#f0b94a" stroke-width="2" stroke-dasharray="10 12" fill="none" opacity=".8"/>
+ <path d="M0 330 Q120 306 360 338" stroke="#0a0f1c" stroke-width="18" fill="none"/>
+ <path d="M0 330 Q120 306 360 338" stroke="#f0b94a" stroke-width="2" stroke-dasharray="9 11" fill="none" opacity=".6"/>
+ ${bldg(28,238,96,64,'#991b1b','#2a1a2e')}
+ ${bldg(238,262,92,56,'#0e7490','#1c2440')}
+ <g opacity=".92"><polygon points="238,168 292,140 346,168 292,192" fill="#3a3f63"/>
+ <polygon points="238,168 292,192 292,232 238,208" fill="#252b50"/>
+ <polygon points="346,168 292,192 292,232 346,208" fill="#1c2140"/>
+ <path d="M258 232v-26q10-18 20 0v26zM306 232v-26q10-18 20 0v26z" fill="#0d1526"/></g>
+ ${bldg(52,344,58,34,'#b45309','#33241a')}
+ <circle cx="76" cy="300" r="52" fill="url(#glow)" opacity=".55"/>
+ ${dude(150,356,'#c0392b',7,26)}${dude(228,388,'#6d28d9',9,-30)}
+ ${dude(112,404,'#0e7490',8,20)}${dude(292,352,'#166534',10,-22)}
+ ${dude(196,318,'#b45309',6,16)}
+ <g fill="#14532d"><path d="M22 392l10-26 10 26zM318 404l10-26 10 26zM330 300l8-20 8 20z"/></g>
+ ${em}</svg>`}
 const spot=(a,x,y,t,dot)=>`<button class="spot ${dot?'dot':''}" data-a="${a}" style="left:${x}%;top:${y}%">${t}</button>`;
 V.home=function(){return `<div class="scene"><div class="quests">${quests().map(q=>`<button data-a="quest:${q.id}" class="${q.ok?'ok':''}" ${q.ok?'':'disabled'}><span>${q.t}</span><b>${q.ok?'Claim':''}</b></button>`).join('')}</div>${scene()}`
- +spot('win:arena',73,35,'Arena',CONFIG.arenaTries>S.q.arena)+spot('win:forge',24,80,'Workshop',S.ore>=CONFIG.craftOre&&S.gold>=craftCost())+spot('win:shop',78,88,'Shop',S.daily!==today())+spot('win:patrol',25,99,'Patrol',hours()>=1)+'</div>'};
+ +spot('win:arena',80,40,'Arena',CONFIG.arenaTries>S.q.arena)+spot('win:forge',21,72,'Workshop',S.ore>=CONFIG.craftOre&&S.gold>=craftCost())+spot('win:shop',79,76,'Shop',S.daily!==today())+spot('win:patrol',22,93,'Patrol',hours()>=1)+'</div>'};
 let open='';
 function panel(){const h=hours();return open==='shop'?`<h3>Daily package, tier LV${tier()}</h3><p>${desc(dailyR())}</p>${S.daily!==today()?btn('daily','CLAIM FREE',true,'go'):'<p>Claimed. A new package arrives at midnight.</p>'}`
  :`<h3>Patrol rewards</h3><p>The higher your level, the higher your rewards.</p><div class="bar"><i style="width:${h/CONFIG.patrolHours*100}%"></i></div><p>${h.toFixed(2)} of ${CONFIG.patrolHours}h: ${desc(patrolR())}, ${Math.min(36,Math.floor(h*3))} AP Potions</p>${btn('patrol','CLAIM',h>=CONFIG.patrolHours,'go')+(h<CONFIG.patrolHours?`<p><b>Ready in <span id="patrolcd">${(()=>{const ms=(CONFIG.patrolHours-h)*3600000,s2=Math.ceil(ms/1000);return Math.floor(s2/3600)+'h '+String(Math.floor(s2%3600/60)).padStart(2,'0')+'m '+String(s2%60).padStart(2,'0')+'s'})()}</span></b></p><p><small>Patrol must fill completely (${CONFIG.patrolHours}h) before claiming.</small></p>`:'<p><b>Patrol full - ready to claim</b></p>')}`}
