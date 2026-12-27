@@ -24,20 +24,29 @@ const oldPatrol=A.patrol;
 A.patrol=()=>{ensureAP();const pot=Math.min(36,Math.floor(hours()*3));oldPatrol();if(pot>0){S.apPot+=pot;toast('+'+pot+' AP Potions')}save();render()};
 /* loot art: one drawn icon per material, deterministic shape+color */
 const SHAPES=['M17 3 L29 14 L24 30 L10 30 L5 14 Z','M17 3 Q30 14 26 26 Q17 33 8 26 Q4 14 17 3','M6 28 L14 6 L22 18 L28 8 L28 28 Z','M17 4 a13 13 0 1 0 .1 0 M17 11 a6 6 0 1 0 .1 0','M8 6 h18 v18 h-18 Z M13 11 h8 v8 h-8 Z','M17 3 L21 13 L32 14 L23 21 L26 32 L17 25 L8 32 L11 21 L2 14 L13 13 Z'];
-const HUES=['#ff9a52','#8fe3ff','#a6d977','#e8c87a','#9fb0c8','#c9a8ff','#ff7a9a','#7ae0c8'];
+const HUES=['#ff9a52','#8fe3ff','#a6d977','#e8c87a','#9fb0c8','#c9a8ff','#ff7a9a','#7ae0c8','#ff5a5a','#5ad0ff','#d8ff5a','#ffb0e8'];
 function matIcon(m){let h=0;for(const ch of m)h=(h*31+ch.charCodeAt(0))>>>0;
- return `<svg viewBox="0 0 34 34" width="40" height="40"><path d="${SHAPES[h%6]}" fill="${HUES[h%8]}" stroke="#2a1f14" stroke-width="1.5"/><path d="M11 10 l5-4" stroke="rgba(255,255,255,.7)" stroke-width="2.5" stroke-linecap="round"/></svg>`}
+ return `<svg viewBox="0 0 34 34" width="40" height="40"><path d="${SHAPES[h%6]}" fill="${HUES[(h>>4)%12]}" stroke="#2a1f14" stroke-width="1.5"/><path d="M11 10 l5-4" stroke="rgba(255,255,255,.7)" stroke-width="2.5" stroke-linecap="round"/></svg>`}
 const CUR={gold:['Gold','#f0c94a'],xp:['EXP','#7ae08a'],ore:['Ore','#b8c4d8'],ember:['Embers','#ff8a3a']};
 window.lootGrid=function(t){
- const cells=[];
- for(const k in t.w)if(t.w[k]&&isFinite(t.w[k]))cells.push(`<div class="lootcell">${matIcon(k)}<b>${fmt(t.w[k])}</b><small>${CUR[k]?CUR[k][0]:k}</small></div>`);
- for(const m in t.got)cells.push(`<div class="lootcell">${matIcon(m)}<b>x${t.got[m]}</b><small>${MATS[m][0]}</small></div>`);
- const agg={};for(const x of t.extra){const m=x.match(/^(.*?) x(\d+)$/);if(m)agg[m[1]]=(agg[m[1]]||0)+ +m[2];else agg[x]=(agg[x]||0)+1}
+ const row=(icon,name,qty,cls)=>`<div class="lootrow ${cls||''}">${icon}<span>${name}</span><b>${qty}</b></div>`;
+ const sec=(title,rows)=>rows.length?`<div class="lootsec">${title}</div>${rows.join('')}`:'';
+ const rew=[];for(const k in t.w)if(t.w[k]&&isFinite(t.w[k]))
+  rew.push(row(matIcon(k),CUR[k]?CUR[k][0]:k,fmt(t.w[k]),'rew'));
+ const ing=Object.keys(t.got).sort((a,b)=>t.got[b]-t.got[a])
+  .map(m=>row(matIcon(m),MATS[m][0],'x'+t.got[m]));
+ const agg={};for(const x of t.extra){const m=x.match(/^(.*?) x(\d+)$/);
+  if(m)agg[m[1]]=(agg[m[1]]||0)+ +m[2];else agg[x]=(agg[x]||0)+1}
+ const spec=Object.keys(agg).sort((a,b)=>agg[b]-agg[a])
+  .map(x=>row(matIcon(x),x,agg[x]>1?'x'+agg[x]:'','spec'));
+ const html=sec('REWARDS',rew)+sec('INGREDIENTS',ing)+sec('SPECIAL DROPS',spec);
+ return html?`<div class="lootlist">${html}</div>`:'<p>No rewards.</p>';
+};for(const x of t.extra){const m=x.match(/^(.*?) x(\d+)$/);if(m)agg[m[1]]=(agg[m[1]]||0)+ +m[2];else agg[x]=(agg[x]||0)+1}
  for(const x in agg)cells.push(`<div class="lootcell">${matIcon(x)}<b>${agg[x]>1?'x'+agg[x]:''}</b><small>${x}</small></div>`);
  return cells.length?`<div class="lootgrid">${cells.join('')}</div>`:'<p>No rewards.</p>';
 };
 const style=document.createElement('style');
-style.textContent='#modal{align-items:flex-start;padding-top:calc(env(safe-area-inset-top,0px) + 118px);padding-bottom:104px}#modal>div{max-height:calc(100dvh - 232px);overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y}#modal>div>p:last-child{position:sticky;bottom:0;background:linear-gradient(transparent,#cfb176 30%);padding:14px 0 4px;margin:0}.lootgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(74px,92px));justify-content:center;gap:8px;margin:10px 0}.lootcell{background:linear-gradient(180deg,#2b3350,#1a2038);border:2px solid #c9a44a;border-radius:10px;padding:8px 4px;text-align:center;color:#ffe9b0}.lootcell b{display:block;font-size:17px}.lootcell small{color:#cfd6ee;font-size:11px;line-height:1.15;display:block}';
+style.textContent='#modal{align-items:flex-start;padding-top:calc(env(safe-area-inset-top,0px) + 118px);padding-bottom:104px}#modal>div{max-height:calc(100dvh - 232px);overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y}#modal>div>p:last-child{position:sticky;bottom:0;background:linear-gradient(transparent,#cfb176 30%);padding:14px 0 4px;margin:0}.lootlist{text-align:left;margin:8px 0}.lootsec{font:700 12px Georgia,serif;letter-spacing:.18em;color:#f0c94a;margin:12px 2px 5px}.lootrow{display:flex;align-items:center;gap:10px;background:linear-gradient(180deg,#232c4a,#161f38);border:1px solid #3a4a75;border-left:3px solid #c9a44a;border-radius:8px;padding:4px 12px 4px 6px;margin:4px 0;color:#e8ecff}.lootrow svg{width:28px;height:28px;flex:none}.lootrow span{flex:1;font-size:15px}.lootrow b{color:#ffe9b0;font-size:16px}.lootrow.rew{border-left-color:#f0c94a}.lootrow.spec{border-left-color:#c9a8ff}';
 document.head.append(style);
 /* animated run: knight dashes, progress counts, then loot grid */
 function runAnim(title,total,done){

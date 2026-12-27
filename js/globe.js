@@ -178,7 +178,7 @@ const MOON_COST=5000;
 /* +1 Passport per boss kill in dungeon world stages (even stages) */
 const rewardBeforePassport=reward;
 reward=function(r,n,h){const o=rewardBeforePassport(r,n,h);
- if(o&&n%2===0){S.passport+=1;o.extra=(o.extra?o.extra+' · ':'')+'Passport +1'}return o};
+ if(o&&n%2===0){S.passport+=1;o.extra.push('Passport +1')}return o};
 /* +5 Passport Points per World Boss challenge participation */
 const bossBeforePassport=A.boss;
 A.boss=function(){S.passport+=5;save();toast('+5 Passport Points — World Boss challenge');bossBeforePassport()};
