@@ -245,7 +245,7 @@ V.map=function(){
 function stopAt(r,n){const places=REALM_GEO[r].places;
  const seg=Math.min(9,Math.floor((n-1)/10)),k=(n-1)%10,a=places[seg];
  if(k===0)return[a[1],a[2]];
- const ang=k*2.39996,rad=0.0022+0.0016*k;
+ const ang=k*2.39996,rad=0.00035+0.00013*k;
  return[a[1]+Math.cos(ang)*rad/Math.max(.35,Math.cos(a[2]*Math.PI/180)),
         a[2]+Math.sin(ang)*rad]}
 async function roadRoute(coords){
