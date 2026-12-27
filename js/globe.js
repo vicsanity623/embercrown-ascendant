@@ -164,9 +164,18 @@ V.stageMap=function(){
  <div id="regionmap"></div>
  <div class="globe-hint">Golden = your next stage · dimmed = upcoming · tap golden to fight</div>`;
 };
-const globeRender=render;
+const globeRender=render;let lastTab='';
 render=function(){globeRender();
- if(tab==='map')initGlobe();};
+ if(tab==='map'){initGlobe();
+  if(lastTab!=='map'&&worldView&&globeMap){
+   /* seamless entry: start far out over the village side, pull back to globe */
+   const active=REALMS.findIndex((_,i)=>realmOpen(i)&&!realmComplete(i));
+   globeHolder.style.opacity='0';globeHolder.style.transition='opacity .45s';
+   requestAnimationFrame(()=>{globeMap.resize();
+    globeMap.jumpTo({center:[-77.04,38.89],zoom:5.5,pitch:45,bearing:0});
+    globeHolder.style.opacity='1';
+    globeMap.flyTo({center:active>=0?REALM_GEO[active].c:[-30,28],zoom:2.6,pitch:0,bearing:0,duration:2400,essential:true})})}}
+ lastTab=tab;};
 render();
 
 /* ---- Passport Points + Moon ---- */
