@@ -53,6 +53,11 @@ function initGlobe(){
      el.title=name+' — '+state;}
     el.onclick=()=>A.wmrealm(i);
     globeMarkers.push(new maplibregl.Marker({element:el}).setLngLat(REALM_GEO[i].c).addTo(globeMap));});
+   try{const bl=globeMap.getStyle().layers.find(l=>l.id.includes('building'));
+    if(bl&&!globeMap.getLayer('b3d'))globeMap.addLayer({id:'b3d',type:'fill-extrusion',
+     source:bl.source,'source-layer':bl['source-layer'],minzoom:13,
+     paint:{'fill-extrusion-color':'#33477a','fill-extrusion-height':['get','render_height'],
+      'fill-extrusion-opacity':.92}})}catch(e){}
    globeMap.resize();
    if(active>=0)globeMap.flyTo({center:REALM_GEO[active].c,zoom:2.6,duration:2600,essential:true});});
  }else globeMap.resize();
@@ -122,9 +127,9 @@ const GLOBE_CSS=`<style>
  border-color:#ffe9a8;box-shadow:0 0 22px rgba(245,197,66,.95);width:46px;height:46px;font-size:14px}
 .stage-stop.boss{border-radius:8px}
 .stage-stop.dot{width:12px;height:12px;font-size:0;border-width:1px}
-.stage-arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:7;width:44px;height:64px;
+.stage-arrow{position:absolute;bottom:14px;z-index:7;padding:10px 16px;
  border-radius:14px;background:rgba(10,16,32,.78);border:1.5px solid #f5c542;color:#f5c542;
- font-size:34px;line-height:1;cursor:pointer;backdrop-filter:blur(6px)}
+ font-size:15px;font-weight:700;cursor:pointer;backdrop-filter:blur(6px)}
 .stage-overview{position:absolute;right:8px;top:8px;z-index:7;padding:8px 14px;border-radius:999px;
  background:rgba(10,16,32,.78);border:1.5px solid #a78bfa;color:#e9e4ff;font-weight:700;cursor:pointer}
 #bootload{position:fixed;inset:0;z-index:200;background:radial-gradient(ellipse at 50% 35%,#1c2447,#050711 75%);
@@ -221,15 +226,27 @@ V.map=function(){
   <b>${ROMAN[r]} · ${REALMS[r]} — ${REALM_GEO[r].region} · ${done}/${stagesIn(r)}</b>
   ${btn('hard',S.hard?'Hard':'Normal')}</div>
  <div style="position:relative"><div id="globemap"></div>
- <button class="stage-arrow" style="left:8px" data-a="stageprev">‹</button>
- <button class="stage-arrow" style="right:8px" data-a="stagenext">›</button>
+ <button class="stage-arrow" style="left:8px" data-a="stageprev">‹ Prev</button>
+ <button class="stage-arrow" style="right:8px" data-a="stagenext">Next ›</button>
  <button class="stage-overview" data-a="stageoverview">${overview?'Focus':'Overview'}</button></div>
  <div class="globe-hint">Golden = your next stage · ‹ › browse stages · tap a stage to fight/replay</div>`;
 };
 function stopAt(r,n){const places=REALM_GEO[r].places;
- const seg=Math.min(9,Math.floor((n-1)/10)),t=((n-1)%10)/10;
- const a=places[seg],b=places[Math.min(9,seg+1)];
- return[a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t]}
+ const seg=Math.min(9,Math.floor((n-1)/10)),k=(n-1)%10,a=places[seg];
+ if(k===0)return[a[1],a[2]];
+ const ang=k*2.39996,rad=0.0022+0.0016*k;
+ return[a[1]+Math.cos(ang)*rad/Math.max(.35,Math.cos(a[2]*Math.PI/180)),
+        a[2]+Math.sin(ang)*rad]}
+async function roadRoute(coords){
+ const key='route.'+coords.map(c=>c.map(v=>v.toFixed(3)).join(',')).join(';');
+ try{const hit=localStorage.getItem(key);if(hit)return JSON.parse(hit)}catch(e){}
+ try{const url='https://router.project-osrm.org/route/v1/driving/'+
+   coords.map(c=>c[0]+','+c[1]).join(';')+'?overview=full&geometries=geojson';
+  const j=await(await fetch(url)).json();
+  const line=j.routes&&j.routes[0]&&j.routes[0].geometry.coordinates;
+  if(line&&line.length>1){try{localStorage.setItem(key,JSON.stringify(line))}catch(e){}return line}
+ }catch(e){}
+ return coords}
 function clearStages(){
  stageMarkers.forEach(m=>m.remove());stageMarkers=[];stageSig='';
  if(globeMap&&globeMap.getSource&&globeMap.getSource('route')){
@@ -242,10 +259,12 @@ function drawStages(){
  if(sig===stageSig)return;clearStages();stageSig=sig;
  globeMarkers.forEach(m=>m.getElement().style.display='none');
  const from=overview?1:Math.max(1,focusN-2),to=overview?Math.min(MAX,done+1):Math.min(MAX,focusN+10);
- try{globeMap.addSource('route',{type:'geojson',data:{type:'Feature',geometry:{type:'LineString',
-   coordinates:Array.from({length:to-from+1},(_,k)=>stopAt(r,from+k))}}});
+ const pts=Array.from({length:to-from+1},(_,k)=>stopAt(r,from+k));
+ try{globeMap.addSource('route',{type:'geojson',data:{type:'Feature',geometry:{type:'LineString',coordinates:pts}}});
   globeMap.addLayer({id:'route',type:'line',source:'route',
    paint:{'line-color':'#f5c542','line-width':5,'line-opacity':.95}});
+  if(!overview)roadRoute(pts).then(line=>{const src=globeMap.getSource('route');
+   if(src)src.setData({type:'Feature',geometry:{type:'LineString',coordinates:line}})});
  }catch(e){}
  for(let n=from;n<=to;n++){
   const el=document.createElement('button');
@@ -260,7 +279,7 @@ A.wmrealm=x=>{const i=+x;
  if(!realmOpen(i)){wmrealmBase(i);return}
  S.realm=i;worldView=false;overview=false;focusN=Math.min(stagesIn(i),S.done[S.hard][i]+1);render();
  if(globeMap){globeMap.dragPan.disable();
-  const cur=Math.min(stagesIn(i),S.done[S.hard][i]+1);globeMap.flyTo({center:stopAt(i,cur),zoom:11.5,pitch:48,bearing:-14,duration:2600,essential:true});
+  const cur=Math.min(stagesIn(i),S.done[S.hard][i]+1);globeMap.flyTo({center:stopAt(i,cur),zoom:16,pitch:55,bearing:-14,duration:3200,essential:true});
   globeMap.once('moveend',drawStages);setTimeout(drawStages,2700);}};
 const worldmapBase=A.worldmap;
 A.worldmap=()=>{clearStages();
@@ -271,7 +290,7 @@ A.worldmap=()=>{clearStages();
   globeMap.flyTo({center:active>=0?REALM_GEO[active].c:[-30,28],zoom:2.6,pitch:0,bearing:0,duration:2200,essential:true});}};
 
 function flyFocus(){if(!globeMap)return;stageSig='';drawStages();
- globeMap.flyTo({center:stopAt(S.realm,focusN),zoom:overview?7.4:11.5,pitch:48,bearing:-14,duration:1400,essential:true});}
+ globeMap.flyTo({center:stopAt(S.realm,focusN),zoom:overview?7.4:16,pitch:overview?0:55,bearing:-14,duration:1400,essential:true});}
 A.stageprev=()=>{focusN=Math.max(1,(focusN||1)-1);overview=false;render();flyFocus()};
 A.stagenext=()=>{const max=Math.min(stagesIn(S.realm),S.done[S.hard][S.realm]+1);
  focusN=Math.min(max,(focusN||1)+1);overview=false;render();flyFocus()};
@@ -300,7 +319,7 @@ A.stageoverview=()=>{overview=!overview;render();flyFocus()};
     clearInterval(wait);fill(65);msg('Precaching your realm…');
     const r=REALMS.findIndex((_,i)=>realmOpen(i)&&!realmComplete(i));
     if(r>=0){const cur=Math.min(stagesIn(r),S.done[0][r]+1);
-     globeMap.jumpTo({center:stopAt(r,cur),zoom:11.5,pitch:48});
+     globeMap.jumpTo({center:stopAt(r,cur),zoom:16,pitch:55});
      globeMap.once('idle',()=>{globeMap.jumpTo({center:REALM_GEO[r].c,zoom:2.6,pitch:0});
       msg('World ready');finish();});
      setTimeout(finish,3500);
