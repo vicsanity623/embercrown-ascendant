@@ -34,22 +34,26 @@ function initGlobe(){
  if(!globeMap){
   globeMap=new maplibregl.Map({container:globeHolder,
    style:'https://tiles.openfreemap.org/styles/dark',
-   center:[-30,28],zoom:1.55,minZoom:1.55,maxZoom:1.55,attributionControl:{compact:true}});
+   center:[-30,28],zoom:1.55,minZoom:1.4,maxZoom:8,attributionControl:{compact:true}});
   globeMap.scrollZoom.disable();globeMap.boxZoom.disable();
   globeMap.doubleClickZoom.disable();globeMap.keyboard.disable();
   globeMap.touchZoomRotate.disable();
   globeMap.on('load',()=>{geoStyle(globeMap);
    try{globeMap.setProjection({type:'globe'})}catch(e){}
+   const active=REALMS.findIndex((_,i)=>realmOpen(i)&&!realmComplete(i));
    REALMS.forEach((name,i)=>{
     const open=realmOpen(i),doneR=realmComplete(i),unlockable=canUnlock(i);
     const cost=UNLOCK[i],costTxt=cost?(cost.gold?fmt(cost.gold)+' Gold':fmt(cost.ember)+' Embers'):'';
     const state=doneR?'Complete':open?S.done[0][i]+'/'+stagesIn(i)+' cleared':unlockable?'Unlock · '+costTxt:'Locked · '+costTxt;
     const el=document.createElement('button');
-    el.className='globe-pin'+(open||unlockable?'':' locked');
-    el.innerHTML=`<b>${ROMAN[i]} · ${name}</b><small>${REALM_GEO[i].region} · ${state}</small>`;
+    if(i===active){el.className='globe-pin golden';
+     el.innerHTML=`<b>${ROMAN[i]} · ${name}</b><small>${REALM_GEO[i].region} · ${state}</small>`;}
+    else{el.className='globe-dot'+(open||unlockable?'':' locked');el.textContent=ROMAN[i];
+     el.title=name+' — '+state;}
     el.onclick=()=>A.wmrealm(i);
     new maplibregl.Marker({element:el}).setLngLat(REALM_GEO[i].c).addTo(globeMap);});
-   globeMap.resize();});
+   globeMap.resize();
+   if(active>=0)globeMap.flyTo({center:REALM_GEO[active].c,zoom:2.6,duration:2600,essential:true});});
  }else globeMap.resize();
 }
 function initRegion(){
@@ -59,20 +63,31 @@ function initRegion(){
   regionHolder.style.cssText='position:absolute;inset:0';}
  if(regionHolder.parentNode!==host)host.append(regionHolder);
  const build=()=>{
-  REALM_GEO[r].places.forEach(([name,lng,lat],k)=>{
-   const first=k*10+1,el=document.createElement('button');
-   el.className='globe-pin small';
-   el.innerHTML=`<b>${name}</b><small>Stage ${globalStage(r,first)}+</small>`;
-   el.onclick=()=>{if(canFight(r,first,S.hard))A.stage(first);
-    else toast(name+' — clear earlier stages first')};
-   new maplibregl.Marker({element:el}).setLngLat([lng,lat]).addTo(regionMap);});
+  const places=REALM_GEO[r].places,MAX=stagesIn(r),done=S.done[S.hard][r];
+  const stopAt=n=>{const seg=Math.min(9,Math.floor((n-1)/10)),t=((n-1)%10)/10;
+   const a=places[seg],b=places[Math.min(9,seg+1)];
+   return[a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t]};
+  try{if(regionMap.getSource('route')){regionMap.removeLayer('route');regionMap.removeSource('route')}
+   regionMap.addSource('route',{type:'geojson',data:{type:'Feature',geometry:{type:'LineString',
+    coordinates:Array.from({length:MAX},(_,k)=>stopAt(k+1))}}});
+   regionMap.addLayer({id:'route',type:'line',source:'route',
+    paint:{'line-color':'#f5c542','line-width':3,'line-dasharray':[2,1.4],'line-opacity':.9}});
+  }catch(e){}
+  for(let n=1;n<=MAX;n++){
+   const el=document.createElement('button');
+   const st=n<=done?'won':canFight(r,n,S.hard)?'now':'lock';
+   el.className='stage-stop '+st+(n%2===0?' boss':'');
+   el.textContent=globalStage(r,n);
+   el.title=stagePlace(r,n);
+   el.onclick=()=>{if(canFight(r,n,S.hard))A.stage(n);else toast(stagePlace(r,n)+' — locked')};
+   new maplibregl.Marker({element:el}).setLngLat(stopAt(n)).addTo(regionMap);}
   geoStyle(regionMap);regionMap.resize();
   if(lastRegionFly!==r){lastRegionFly=r;
    regionMap.jumpTo({center:REALM_GEO[r].c,zoom:3.2,pitch:0,bearing:0});
    regionMap.flyTo({center:REALM_GEO[r].c,zoom:7.4,pitch:52,bearing:-14,duration:5200,essential:true});}
  };
  if(!regionMap){
-  regionMap=new maplibregl.Map({container:regionHolder,interactive:false,
+  regionMap=new maplibregl.Map({container:regionHolder,
    style:'https://tiles.openfreemap.org/styles/dark',
    center:REALM_GEO[r].c,zoom:3.2,attributionControl:{compact:true}});
   regionMap.on('load',build);
@@ -84,12 +99,27 @@ function initRegion(){
 const GLOBE_CSS=`<style>
 #globemap{position:relative;height:calc(100dvh - 250px);min-height:480px;border-radius:16px;overflow:hidden;
  border:1px solid #2a3a55;background:radial-gradient(ellipse at 50% 42%,#1c2447,#0b1020 70%)}
-#regionmap{position:relative;height:300px;border-radius:16px;overflow:hidden;border:1px solid #2a3a55;margin:8px 0}
+#regionmap{position:relative;height:calc(100dvh - 300px);min-height:440px;border-radius:16px;overflow:hidden;border:1px solid #2a3a55;margin:8px 0}
 .globe-pin{background:rgba(16,26,46,.88);border:1.5px solid #7c5cff;color:#fff;border-radius:12px;
  padding:5px 10px;font:700 12px system-ui;text-align:center;box-shadow:0 0 16px rgba(124,92,255,.55);cursor:pointer}
 .globe-pin small{display:block;font-weight:600;color:#c4b5fd;font-size:10px}
 .globe-pin.locked{border-color:#475569;box-shadow:none;opacity:.75}
 .globe-pin.small{padding:3px 8px;font-size:11px}
+.globe-pin.golden{background:linear-gradient(110deg,#8a6a1a,#f5c542 40%,#fff3c4 50%,#f5c542 60%,#8a6a1a);
+ background-size:220% 100%;animation:goldShine 2.2s linear infinite;border-color:#ffe9a8;color:#3a2a00;
+ box-shadow:0 0 26px rgba(245,197,66,.85);font-size:14px;padding:8px 16px}
+.globe-pin.golden small{color:#5a4300}
+@keyframes goldShine{to{background-position:-220% 0}}
+.globe-dot{width:34px;height:34px;border-radius:50%;background:rgba(16,26,46,.9);border:1.5px solid #7c5cff;
+ color:#e9e4ff;font:700 12px Georgia,serif;cursor:pointer;box-shadow:0 0 10px rgba(124,92,255,.5)}
+.globe-dot.locked{border-color:#475569;color:#94a3b8;box-shadow:none}
+.stage-stop{width:26px;height:26px;border-radius:50%;border:2px solid #c4b5fd;background:#7c5cff;
+ color:#fff;font:700 10px system-ui;cursor:pointer;padding:0}
+.stage-stop.won{background:#2e7d32;border-color:#a7f3c9}
+.stage-stop.lock{background:#334155;border-color:#64748b;color:#94a3b8}
+.stage-stop.now{background:linear-gradient(110deg,#8a6a1a,#f5c542,#fff3c4,#f5c542);color:#3a2a00;
+ border-color:#ffe9a8;box-shadow:0 0 18px rgba(245,197,66,.95);width:32px;height:32px;font-size:12px}
+.stage-stop.boss{border-radius:8px}
 .globe-hint{text-align:center;color:#94a3b8;font-size:12px;padding:6px}
 </style>`;
 V.worldMap=function(){
@@ -97,11 +127,13 @@ V.worldMap=function(){
  <div class="globe-hint">Drag to spin the globe · tap a realm to enter</div>
  <div style="text-align:center;padding:4px">${btn('hard',S.hard?'HARD':allRealmsCleared()?'NORMAL':'NORMAL · HARD LOCKED',true,'go')}</div>`;
 };
-const stageMapBase=V.stageMap;
 V.stageMap=function(){
- return GLOBE_CSS+`<div id="regionmap"></div>
- <div class="globe-hint">${REALMS[S.realm]} — ${REALM_GEO[S.realm].region} · each stop is a real place</div>`
- +stageMapBase();
+ const r=S.realm,done=S.done[S.hard][r];
+ return GLOBE_CSS+`<div class="row">${btn('worldmap','← Globe',true,'go')}
+  <b>${ROMAN[r]} · ${REALMS[r]} — ${REALM_GEO[r].region} · ${done}/${stagesIn(r)}</b>
+  ${btn('hard',S.hard?'Hard':'Normal')}</div>
+ <div id="regionmap"></div>
+ <div class="globe-hint">Golden route = the highway · numbered stops are stages · tap a stop to fight</div>`;
 };
 const globeRender=render;
 render=function(){globeRender();
@@ -164,3 +196,12 @@ V.worldMap=function(){
   <div class="globe-hint">Passport Points: +1 per dungeon boss kill · +5 per World Boss challenge</div>
  </div>`;
 };
+
+
+/* tap a realm: fly the globe camera into it, then enter */
+const wmrealmBeforeFly=A.wmrealm;
+A.wmrealm=x=>{const i=+x;
+ if(realmOpen(i)&&globeMap&&tab==='map'&&worldView){
+  globeMap.flyTo({center:REALM_GEO[i].c,zoom:7.2,pitch:52,duration:2400,essential:true});
+  setTimeout(()=>wmrealmBeforeFly(i),2450);return}
+ wmrealmBeforeFly(i);};
