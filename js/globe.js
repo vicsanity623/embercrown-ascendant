@@ -271,7 +271,8 @@ function drawStages(){
  globeMarkers.forEach(m=>m.getElement().style.display='none');
  if(overview)return;
  const from=Math.max(1,focusN-2),to=Math.min(MAX,focusN+10);
- const pts=Array.from({length:to-from+1},(_,k)=>stopAt(r,from+k));
+ const segStart=Math.floor((focusN-1)/10)*10+1;
+ const pts=Array.from({length:10},(_,k)=>stopAt(r,Math.min(MAX,segStart+k)));
  try{globeMap.addSource('route',{type:'geojson',data:{type:'Feature',geometry:{type:'LineString',coordinates:pts}}});
   globeMap.addLayer({id:'route',type:'line',source:'route',
    paint:{'line-color':'#f5c542','line-width':5,'line-opacity':.95}});
