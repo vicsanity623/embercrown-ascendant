@@ -12,14 +12,14 @@ const LINES=['I can do this!','Let\'s go!','I\'ll crush you!','Success!'];
 const MLINES=['Ugh!','Groan..','Who\'s that?!','Do you think I\'ll defeat?!'];
 const NC_SWORD=new Image();NC_SWORD.crossOrigin='anonymous';
 NC_SWORD.src='https://raw.githubusercontent.com/planetarium/NineChronicles/development/nekoyume/Assets/Resources/UI/Icons/Item/13100000.png';
-function drawKnight(c,x,y,s,t,atk,hurt){
+function drawKnight(c,x,y,s,t,atk,hurt,opts){opts=opts||{};const cloak=opts.cloak||'#a02818';
  /* Journey-style cloaked being: red cloak, void hood, gold trim, scarf, stab thrust */
  c.save();c.translate(x,y+Math.sin(t/420)*2.5*s);c.scale(s,s);
  if(hurt)c.translate((Math.random()-.5)*5,0);
  const lean=atk>0?Math.sin(Math.min(1,atk*1.2)*Math.PI)*.32:Math.sin(t/900)*.03;
  c.fillStyle='rgba(0,0,0,.4)';c.beginPath();c.ellipse(0,3,36,8,0,0,7);c.fill();
  /* scarf ribbon trailing left */
- c.strokeStyle='#a02818';c.lineWidth=7;c.lineCap='round';
+ c.strokeStyle=cloak;c.lineWidth=7;c.lineCap='round';
  c.beginPath();c.moveTo(-6,-78);
  for(let i=1;i<=5;i++)c.lineTo(-6-i*17,-78+Math.sin(t/300-i*1.1)*9-i*1.5);
  c.stroke();
@@ -35,7 +35,8 @@ function drawKnight(c,x,y,s,t,atk,hurt){
  /* cloak body: flowing cone with wavy hem */
  const sway=Math.sin(t/500)*4,flare=atk>0?8:0;
  const g=c.createLinearGradient(-30,-96,34,0);
- g.addColorStop(0,'#c0392b');g.addColorStop(.55,'#8a1f1a');g.addColorStop(1,'#5a120e');
+ if(opts.cloak){g.addColorStop(0,cloak);g.addColorStop(.55,cloak);g.addColorStop(1,'#141020')}
+ else{g.addColorStop(0,'#c0392b');g.addColorStop(.55,'#8a1f1a');g.addColorStop(1,'#5a120e')}
  c.fillStyle=g;c.beginPath();
  c.moveTo(0,-98);
  c.quadraticCurveTo(20,-84,26,-52);
@@ -52,11 +53,12 @@ function drawKnight(c,x,y,s,t,atk,hurt){
  c.strokeStyle='#f0b94a';c.lineWidth=3;
  c.beginPath();c.moveTo(-34,-9);c.quadraticCurveTo(0,-19,38+flare+sway,-9);c.stroke();
  /* hood + void face */
- c.fillStyle='#a02818';c.beginPath();
+ c.fillStyle=cloak;c.beginPath();
  c.moveTo(-15,-72);c.quadraticCurveTo(-19,-104,2,-110);
  c.quadraticCurveTo(21,-104,17,-72);c.quadraticCurveTo(2,-64,-15,-72);c.fill();
  c.fillStyle='#07040a';c.beginPath();c.ellipse(3,-88,10.5,15,.12,0,7);c.fill();
  c.fillStyle='#ffe9b0';c.beginPath();c.arc(7,-90,1.9,0,7);c.fill();
+ if(opts.noSword){c.restore();return}
  /* sword arm: horizontal stab thrust */
  const thrust=atk>0?Math.sin(Math.min(1,atk*1.25)*Math.PI):0;
  const hx=20+thrust*30,hy=-58-thrust*4;
@@ -301,7 +303,23 @@ show=function(res,msg){
    ag2.addColorStop(0,KC+'55');ag2.addColorStop(1,'transparent');
    c.globalAlpha=.8;c.fillStyle=ag2;c.beginPath();c.arc(ax,ay,120*inten,0,7);c.fill();
    c.restore()}
-  drawKnight(c,heroX+dash,ground,Math.min(1.75,w/260),now,heroAtk,heroHurt);
+  const heroScale=Math.min(1.75,w/260);
+  drawKnight(c,heroX+dash,ground,heroScale,now,heroAtk,heroHurt);
+  /* companion: tiny hooded copy trailing behind, no sword,
+     particle-explosion attack every few seconds */
+  const _comp=window.equippedCompanion?equippedCompanion():null;
+  if(_comp){
+   const compAtk=(now%2800)<420?Math.sin((now%2800)/420*Math.PI):0;
+   drawKnight(c,heroX+dash*.55-66,ground,heroScale*.34,now+700,0,false,
+    {cloak:_comp.color,noSword:true});
+   if(step.type==='ev'&&now-(window.__compBurst||0)>2800){
+    window.__compBurst=now;
+    for(let i=0;i<36;i++)parts.push({x:w*.72,y:h*.58-60,
+     vx:(Math.random()-.5)*9,vy:-Math.random()*7,g:.25,life:1,col:_comp.color});
+    nums.push({x:w*.72,y:h*.58-150,text:'✦ '+_comp.name,crit:false,t:now});
+    beep(1320,.12);
+   }
+  }
   /* hero HP */
   const hh=heroHpAt(ei);
   c.fillStyle='rgba(0,0,0,.55)';c.fillRect(heroX-70,ground-196,140,15);

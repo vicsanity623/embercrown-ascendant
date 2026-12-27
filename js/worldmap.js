@@ -11,6 +11,9 @@ let worldView=true,wmStopFire=null,wmFireEl=null;
  for(let r=1;r<10;r++)if(S.done[0][r]>0)S.realmUnlocked[r]=true;
  if(S.realm>9)S.realm=9;})();
 const realmComplete=r=>S.done[0][r]>=stagesIn(r);
+const allRealmsCleared=()=>REALMS.every((_,r)=>realmComplete(r));
+if(S.hard&&!allRealmsCleared())S.hard=0;
+A.hard=()=>{if(!S.hard&&!allRealmsCleared()){toast('Hard unlocks after all 10 realms are cleared');return}S.hard^=1};
 const canUnlock=r=>r>0&&!S.realmUnlocked[r]&&realmComplete(r-1);
 function isleSVG(i){
  const c=ISLE_COL[i];let lm='';
@@ -22,9 +25,9 @@ function isleSVG(i){
  else if(i===8)lm='<rect x="-27" y="-128" width="54" height="128" fill="#7a3a22"/><path d="M-36 -128 L0 -172 L36 -128Z" fill="#4a2412"/><rect x="-8" y="-108" width="16" height="24" rx="8" fill="#ffb84d"/><path d="M0 -180 Q12 -204 4 -224 Q-8 -202 0 -180Z" fill="#ff8a3d"/>';
  else if(i===9)lm='<circle cx="0" cy="-42" r="52" fill="#ffd94d" opacity=".28"/><path d="M-44 -14 L-36 -68 L-11 -40 L0 -82 L12 -40 L38 -68 L46 -14Z" fill="#d9a94e" stroke="#8a6a1a" stroke-width="3"/>';
  const isle=i===9?'':`<path d="M-84 0 H84 L62 34 H-62Z" fill="${c}"/><ellipse cx="0" cy="0" rx="84" ry="13" fill="${c}"/><path d="M-62 32 H62 L26 80 H-26Z" fill="#3a2c50"/>`;
- return `<svg viewBox="-95 -235 190 330" style="width:118px;height:auto;overflow:visible">${isle}${lm}</svg>`;
+ return `<svg viewBox="-78 -168 156 248" preserveAspectRatio="xMidYMid slice" style="width:54px;height:46px;flex:none">${isle}${lm}</svg>`;
 }
-const WM_PTS=[[27,88],[69,79],[29,70],[71,61],[31,52],[69,43],[33,34],[71,25],[36,16],[62,7]];
+const WM_PTS=[[27,86],[69,77.5],[29,69],[71,60.5],[31,52],[69,43.5],[33,35],[71,26.5],[36,18],[62,9.5]];
 V.worldMap=function(){
  const nodes=REALMS.map((name,i)=>{
   const[x,y]=WM_PTS[i],open=realmOpen(i),doneR=realmComplete(i),unlockable=canUnlock(i);
@@ -32,16 +35,16 @@ V.worldMap=function(){
   const state=doneR?'Complete':open?S.done[0][i]+'/'+stagesIn(i)+' cleared':unlockable?'Unlock · '+costTxt:'Locked · '+costTxt;
   const badge=doneR?'<span class="wm-badge done">✓</span>':unlockable?'<span class="wm-badge next">!</span>':'';
   const left=x<50;
-  return `<button class="wm-node ${open||unlockable?'':'locked'}" data-a="wmrealm:${i}" style="left:${x}%;top:${y}%">
-   ${badge}${isleSVG(i)}
-   <span class="wm-label" style="${left?'left:78px;text-align:left':'right:78px;text-align:right'}">
-    <b>${ROMAN[i]} · ${name.toUpperCase()}</b><small>Stages ${realmRange(i)}<br>${state}</small></span></button>`;
+  return `<button class="wm-node ${open||unlockable?'':'locked'} ${left?'':'rev'}" data-a="wmrealm:${i}" style="top:${y}%;${left?'left:3%;right:13%':'left:13%;right:3%'}">
+   ${isleSVG(i)}
+   <span class="wm-label"><b>${ROMAN[i]} · ${name.toUpperCase()}</b><small>Stages ${realmRange(i)} · ${state}</small></span>
+   ${badge}</button>`;
  }).join('');
  return `<div class="wm-wrap">
   <canvas id="wmSky"></canvas>
   <div class="wm-title">WORLD MAP</div>
   ${nodes}
-  <div class="wm-mode">${btn('hard',S.hard?'HARD':'NORMAL',true,'go')}</div>
+  <div class="wm-mode">${btn('hard',S.hard?'HARD':allRealmsCleared()?'NORMAL':'NORMAL · HARD LOCKED',true,'go')}</div>
  </div>
  <style>
  .wm-wrap{position:relative;height:calc(100dvh - 190px);min-height:620px;overflow:hidden;border-radius:14px;
@@ -49,17 +52,17 @@ V.worldMap=function(){
  #wmSky{position:absolute;inset:0;width:100%;height:100%}
  .wm-title{position:absolute;top:10px;left:0;right:0;text-align:center;color:#f3e5c3;
   font:700 19px Georgia,serif;letter-spacing:4px;text-shadow:0 2px 8px #000;z-index:3}
- .wm-node{position:absolute;transform:translate(-50%,-50%);background:none;border:0;padding:0;z-index:2;
-  animation:wmFloat 5s ease-in-out infinite}
- .wm-node:nth-child(odd){animation-delay:-2.4s}
+ .wm-node{position:absolute;transform:translateY(-50%);height:50px;display:flex;align-items:center;gap:8px;
+  background:rgba(13,9,26,.62);border:1px solid rgba(201,168,255,.35);border-radius:12px;
+  padding:2px 10px 2px 4px;z-index:2;text-align:left}
+ .wm-node.rev{flex-direction:row-reverse;text-align:right;padding:2px 4px 2px 10px}
  .wm-node.locked{opacity:.55;filter:saturate(.5)}
- @keyframes wmFloat{0%,100%{margin-top:0}50%{margin-top:-7px}}
- .wm-label{position:absolute;top:34px;width:150px;color:#f3e5c3;font-family:Georgia,serif;
+ .wm-label{flex:1;min-width:0;color:#f3e5c3;font-family:Georgia,serif;
   text-shadow:0 1px 4px #000,0 0 12px #000;pointer-events:none}
- .wm-label b{font-size:14.5px;letter-spacing:.5px}
- .wm-label small{display:block;color:#d9b878;font-size:11.5px;line-height:1.45;margin-top:2px}
- .wm-badge{position:absolute;top:-6px;right:6px;width:30px;height:30px;border-radius:50%;z-index:3;
-  display:flex;align-items:center;justify-content:center;font:700 17px Georgia,serif;color:#fff}
+ .wm-label b{font-size:14px;letter-spacing:.5px;white-space:nowrap}
+ .wm-label small{display:block;color:#d9b878;font-size:11px;line-height:1.3;white-space:nowrap}
+ .wm-badge{flex:none;width:26px;height:26px;border-radius:50%;z-index:3;
+  display:flex;align-items:center;justify-content:center;font:700 15px Georgia,serif;color:#fff}
  .wm-badge.done{background:#2e7d32;border:2px solid #eaffea}
  .wm-badge.next{background:#ffb84d;color:#7a4a00;border:2px solid #7a4a00;animation:wmPulse 1.5s infinite}
  @keyframes wmPulse{50%{box-shadow:0 0 18px 5px rgba(255,184,77,.85)}}
