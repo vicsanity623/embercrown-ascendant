@@ -21,25 +21,32 @@ function initTS(){
  /* camera flies in from the sky, then locks: no rotate, no move */
  tsMap=new maplibregl.Map({container:tsHolder,interactive:false,
   style:'https://tiles.openfreemap.org/styles/dark',
-  center:[-73.990,40.742],zoom:13.2,
-  pitch:42,bearing:-24,attributionControl:{compact:true},
-  maxBounds:[[-74.023,40.729],[-73.948,40.787]]});
+  center:[2.265,48.875],zoom:12.6,
+  pitch:40,bearing:-38,attributionControl:{compact:true},
+  maxBounds:[[2.257,48.829],[2.332,48.887]]});
  tsMap.on('load',()=>{
-  for(const l of tsMap.getStyle().layers)
+  for(const l of tsMap.getStyle().layers){
    if(l.type==='symbol')tsMap.setLayoutProperty(l.id,'visibility','none');
+   try{
+    if(l.type==='background')tsMap.setPaintProperty(l.id,'background-color','#101a2e');
+    else if(l.id.includes('water'))tsMap.setPaintProperty(l.id,'fill-color','#123a5c');
+    else if(l.id.includes('building'))tsMap.setPaintProperty(l.id,'fill-color','#2a3560');
+    else if(l.type==='fill')tsMap.setPaintProperty(l.id,'fill-color','#16223a');
+    else if(l.type==='line')tsMap.setPaintProperty(l.id,'line-color','#33477a');
+   }catch(e){}}
   const layers=tsMap.getStyle().layers;
   const label=layers.find(l=>l.type==='symbol');
   tsMap.addLayer({id:'ts-3d-buildings',type:'fill-extrusion',
    source:'openmaptiles','source-layer':'building',
    filter:['!=',['get','hide_3d'],true],
    paint:{'fill-extrusion-color':['interpolate',['linear'],['get','render_height'],
-     0,'#24365c',60,'#33477a',160,'#4c3480',320,'#7c4dbd'],
-    'fill-extrusion-height':['*',['get','render_height'],2.4],
+     0,'#3d4f7d',25,'#54679c',80,'#7c5cff',330,'#c4b5fd'],
+    'fill-extrusion-height':['*',['get','render_height'],1.6],
     'fill-extrusion-base':['get','render_min_height'],
-    'fill-extrusion-opacity':.96}},label&&label.id);
+    'fill-extrusion-opacity':1,'fill-extrusion-vertical-gradient':true}},label&&label.id);
   if(tsMap.setFog)tsMap.setFog({color:'#0d1526','high-color':'#1c2447','horizon-blend':.08});
   tsMap.resize();
-  tsMap.flyTo({center:[-73.9857,40.7586],zoom:18.25,pitch:72,bearing:2,
+  tsMap.flyTo({center:[2.2945,48.8584],zoom:16.9,pitch:62,bearing:-38,
    duration:9000,curve:1.25,essential:true})})}
 function scene(){return '<div id="tsmap"></div>'}
 const spot=(a,x,y,t,dot)=>`<button class="spot ${dot?'dot':''}" data-a="${a}" style="left:${x}%;top:${y}%">${t}</button>`;
