@@ -107,3 +107,60 @@ const globeRender=render;
 render=function(){globeRender();
  if(tab==='map'){if(worldView)initGlobe();else initRegion();}};
 render();
+
+/* ---- Passport Points + Moon ---- */
+if(S.passport==null)S.passport=0;
+if(S.moon==null)S.moon=false;
+if(!S.moonPlots)S.moonPlots=[];
+let moonView=false;
+const MOON_COST=5000;
+/* +1 Passport per boss kill in dungeon world stages (even stages) */
+const rewardBeforePassport=reward;
+reward=function(r,n,h){const o=rewardBeforePassport(r,n,h);
+ if(o&&n%2===0){S.passport+=1;o.extra=(o.extra?o.extra+' · ':'')+'Passport +1'}return o};
+/* +5 Passport Points per World Boss challenge participation */
+const bossBeforePassport=A.boss;
+A.boss=function(){S.passport+=5;save();toast('+5 Passport Points — World Boss challenge');bossBeforePassport()};
+A.moon=()=>{
+ if(S.moon){moonView=true;render();return}
+ if(S.passport<MOON_COST){toast('Moon trip costs 5,000 Passport Points — you have '+fmt(S.passport));return}
+ confirmBox('Fly to the Moon','<p>Pay <b>5,000 Passport Points</b> to unlock the Moon forever. Flights back and forth are free after.</p><p>You have '+fmt(S.passport)+'.</p>','Fly to the Moon',()=>{
+  if(S.passport<MOON_COST)return;S.passport-=MOON_COST;S.moon=true;moonView=true;save();
+  toast('The Moon is yours — fly free forever');render();});};
+A.earth=()=>{moonView=false;render()};
+A.moonplot=x=>{const i=+x;
+ if(S.moonPlots.includes(i)){toast('Your moon plot');return}
+ if(S.gold<25000){toast('Moon plot costs 25K Gold');return}
+ confirmBox('Claim moon land','<p>Claim this lunar plot for <b>25K Gold</b>?</p>','Claim',()=>{
+  if(S.gold<25000||S.moonPlots.includes(i))return;
+  S.gold-=25000;S.moonPlots.push(i);save();toast('Moon land claimed');render();});};
+function moonSurface(){
+ let plots='';for(let i=0;i<25;i++){const owned=S.moonPlots.includes(i);
+  plots+=`<button class="moon-plot ${owned?'owned':''}" data-a="moonplot:${i}">${owned?'◆':''}</button>`}
+ return GLOBE_CSS+`<style>
+ .moon-wrap{position:relative;border-radius:16px;overflow:hidden;border:1px solid #475569;padding:18px 14px;
+  background:radial-gradient(circle at 22% 18%,#334155 0 9%,transparent 10%),radial-gradient(circle at 78% 30%,#2b3648 0 12%,transparent 13%),radial-gradient(circle at 60% 78%,#334155 0 10%,transparent 11%),linear-gradient(180deg,#0b1020,#1e293b 34%,#475569 35%,#64748b)}
+ .moon-title{text-align:center;color:#f1f5f9;font:700 20px Georgia,serif;letter-spacing:4px;text-shadow:0 2px 10px #000}
+ .moon-sub{text-align:center;color:#cbd5e1;font-size:12px;padding:4px 0 12px}
+ .moon-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;max-width:340px;margin:0 auto}
+ .moon-plot{aspect-ratio:1;border-radius:8px;border:1.5px dashed rgba(226,232,240,.65);
+  background:rgba(15,23,42,.35);color:#c4b5fd;font-size:18px;cursor:pointer}
+ .moon-plot.owned{background:rgba(124,92,255,.75);border:1.5px solid #c4b5fd;box-shadow:0 0 14px rgba(124,92,255,.8)}
+ </style><div class="moon-wrap">
+ <div class="moon-title">THE MOON</div>
+ <div class="moon-sub">Sea of Tranquility · ${S.moonPlots.length} plot${S.moonPlots.length===1?'':'s'} claimed · tap a tile to claim land (25K Gold)</div>
+ <div class="moon-grid">${plots}</div>
+ <div style="text-align:center;padding-top:14px">${btn('earth','← Fly back to Earth (free)',true,'go')}</div>
+ </div>`;
+}
+const worldMapBeforeMoon=V.worldMap;
+V.worldMap=function(){
+ if(moonView)return moonSurface();
+ return worldMapBeforeMoon()+
+ `<div style="text-align:center;padding:8px">
+  <button class="globe-pin" data-a="moon" style="font-size:14px;padding:9px 18px">
+   ☾ THE MOON<small>${S.moon?'Unlocked forever · fly free':'5,000 Passport Points · you have '+fmt(S.passport)}</small>
+  </button>
+  <div class="globe-hint">Passport Points: +1 per dungeon boss kill · +5 per World Boss challenge</div>
+ </div>`;
+};
