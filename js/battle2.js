@@ -360,11 +360,25 @@ show=function(res,msg){
   if(step.type==='banner'){
    c.fillStyle='rgba(0,0,0,'+(0.45*Math.sin(Math.min(1,p)*Math.PI))+')';c.fillRect(0,0,w,h);
    c.save();c.translate(w/2,h*.4);const sc=.8+Math.min(1,p*2)*.2;c.scale(sc,sc);
-   c.fillStyle='#ffe9b0';c.font='bold 30px serif';c.textAlign='center';
-   const bw2=Math.max(300,c.measureText(step.text).width+64);
+   c.textAlign='center';
+   /* fit: shrink font until text fits screen, wrap to 2 lines if still long */
+   let fs=30;c.font='bold '+fs+'px serif';
+   while(fs>15&&c.measureText(step.text).width>w-56){fs-=1;c.font='bold '+fs+'px serif'}
+   let lines=[step.text];
+   if(c.measureText(step.text).width>w-56){
+    const parts=step.text.split(' \u00b7 ');
+    if(parts.length>1)lines=[parts.slice(0,-1).join(' \u00b7 '),parts[parts.length-1]];
+    else{const words=step.text.split(' ');let a='',b='';
+     for(const wd of words){if(c.measureText(a+' '+wd).width<=w-56||!a)a=(a?a+' ':'')+wd;else b=(b?b+' ':'')+wd}
+     lines=b?[a,b]:[a]}
+   }
+   const tw=Math.max(...lines.map(t=>c.measureText(t).width));
+   const bw2=Math.min(w-16,Math.max(260,tw+56)),bh=lines.length>1?86:60;
    c.fillStyle='#2c1a10';c.strokeStyle='#c9a44a';c.lineWidth=2;
-   c.beginPath();c.roundRect(-bw2/2,-30,bw2,60,10);c.fill();c.stroke();
-   c.fillStyle='#ffe9b0';c.fillText(step.text,0,11);c.restore();
+   c.beginPath();c.roundRect(-bw2/2,-bh/2,bw2,bh,10);c.fill();c.stroke();
+   c.fillStyle='#ffe9b0';
+   lines.forEach((t,i)=>c.fillText(t,0,lines.length>1?(i?fs*.72:-fs*.28):11,Math.max(40,bw2-40)));
+   c.restore();
   }
   if(!finished&&(si<steps.length-1||p<1))requestAnimationFrame(frame);
  }
