@@ -20,7 +20,8 @@ const levelBonus=()=>S.runeEq.reduce((a,i)=>a+runeLevel(i),0);
 const runeReward=()=>30+levelBonus()*.045; /* % multiplier bonus, NC-style */
 function runePct(i,lv){
  const r=RUNES[i],mult=1+runeReward()/100;
- return [[r[1],(2+lv*1.2)*mult],[r[2],(1+lv*.7)*mult]];
+ const grow=Math.pow(1.03,lv); /* each upgrade worth more than the last */
+ return [[r[1],(2+lv*1.2)*grow*mult],[r[2],(1+lv*.7)*grow*mult]];
 }
 /* chain onto the previous extra() (sets + Kai buff) instead of
    replacing it, or the equipped Kai's stat buff silently drops out */

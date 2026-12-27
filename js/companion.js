@@ -22,7 +22,7 @@ const SPECIES=[
 const ensureComp=()=>{S.comps=S.comps||[];S.compEq=S.compEq||null;S.cid=S.cid||1;
  S.cpity=S.cpity||0;if(S.ccrys==null)S.ccrys=30}; /* starter crystals: first summons */
 ensureComp();window.COMP=SPECIES;
-const compBuff=k=>(k.r+1)*3;
+const compBuff=k=>[8,16,28,45,70,105,150][k.r]; /* heavy: +8% .. +150% */
 const compName=k=>SPECIES[k.sp][0];
 function compArt(k,size){const[, ,col,trait]=SPECIES[k.sp];size=size||44;
  const acc=trait==='ears'?`<path d="M13 12 L10 2 L19 8 M37 12 L40 2 L31 8" fill="${col}"/>`

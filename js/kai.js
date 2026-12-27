@@ -12,7 +12,7 @@ const KSETS=[
 const ensureKai=()=>{S.kais=S.kais||[];S.kaiEq=S.kaiEq||null;S.kid=S.kid||1};
 function kaiArt(k,size){const c=KCOL[k.r];size=size||54;
  return `<svg viewBox="0 0 34 34" width="${size}" height="${size}"><defs><radialGradient id="kg${k.id}"><stop stop-color="#fff"/><stop offset=".5" stop-color="${c}"/><stop offset="1" stop-color="#1a1030"/></radialGradient></defs><circle cx="17" cy="17" r="13" fill="url(#kg${k.id})" opacity=".35"/><path d="M17 3 L21 13 L31 17 L21 21 L17 31 L13 21 L3 17 L13 13 Z" fill="${c}" stroke="#fff" stroke-width="1"/><circle cx="17" cy="17" r="4" fill="#fff"/></svg>`}
-const kaiBuff=k=>(k.r+1)*4; /* +4% .. +28% to its stat */
+const kaiBuff=k=>[10,20,35,55,85,125,180][k.r]; /* heavy: +10% .. +180% */
 const oldExtra=extra;
 extra=function(pct){oldExtra(pct);ensureKai();
  const k=S.kais.find(x=>x.id===S.kaiEq);if(k)pct[KSETS[k.set].st]+=kaiBuff(k)};
