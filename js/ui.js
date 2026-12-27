@@ -46,7 +46,7 @@ function initTS(){
     'fill-extrusion-opacity':1,'fill-extrusion-vertical-gradient':true}},label&&label.id);
   if(tsMap.setFog)tsMap.setFog({color:'#0d1526','high-color':'#1c2447','horizon-blend':.08});
   tsMap.resize();
-  tsMap.flyTo({center:[-77.0435,38.8895],zoom:15.55,pitch:72,bearing:90,
+  tsMap.flyTo({center:[-77.0412,38.8895],zoom:15.9,pitch:68,bearing:90,
    duration:9000,curve:1.25,essential:true})})}
 function scene(){return '<div id="tsmap"></div>'}
 const spot=(a,x,y,t,dot)=>`<button class="spot ${dot?'dot':''}" data-a="${a}" style="left:${x}%;top:${y}%">${t}</button>`;

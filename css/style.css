@@ -25,7 +25,7 @@ button:focus-visible{outline:3px solid #fff}
 .r5{border-image:conic-gradient(from var(--a),red,gold,lime,cyan,blue,magenta,red) 1;animation:spin 3s linear infinite}
 @property --a{syntax:"<angle>";inherits:false;initial-value:0deg}
 svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
-#modal{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:14px;background:#05071199;backdrop-filter:blur(4px)}#modal[hidden]{display:none}#modal>div{width:100%;max-width:460px;max-height:90vh;overflow:auto;animation:pop .25s ease-out}
+#modal{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:14px;background:#05071199;backdrop-filter:blur(4px)}#modal[hidden]{display:none}#modal>div{width:100%;max-width:460px;max-height:90vh;overflow:auto;animation:pop .25s ease-out}
 canvas,textarea{width:100%}textarea{height:100px}
 #toast{position:fixed;top:40%;left:0;right:0;text-align:center;font-size:24px;color:var(--gold);text-shadow:0 2px 6px #000,0 0 12px #000;pointer-events:none;z-index:9}
 .quests{position:absolute;top:8px;left:8px;width:min(72%,270px);margin:0;z-index:5}.quests button{display:flex;justify-content:space-between;width:100%;gap:6px;margin:4px 0;padding:6px 8px;min-height:36px;font-size:12px;text-align:left;background:#0b1024cc}.quests button:disabled{opacity:.85;filter:none}
@@ -228,5 +228,15 @@ button.go{box-shadow:0 4px 14px #7c5cff55,inset 0 -2px 0 #0006}
  transform:translate(-50%,-50%) perspective(420px) rotateY(16deg);
  box-shadow:0 0 24px #f59e0b88}
 /* billboards light up as the camera lands */
-.scene .spot{animation:billboardIn 1s ease-out 2s both}
+.scene .spot{animation:none}
 @keyframes billboardIn{from{opacity:0}to{opacity:1}}
+
+/* billboards: dark glass screens, not candy blocks */
+.scene .spot{min-width:104px;padding:11px 12px;border-radius:14px;
+ background:rgba(10,16,32,.72)!important;backdrop-filter:blur(6px);
+ font:700 14px Georgia,serif;letter-spacing:2.5px;color:#f1f5f9;
+ border:1.5px solid rgba(148,163,184,.55);box-shadow:0 6px 24px rgba(0,0,0,.55)}
+.scene .spot[data-a="win:forge"]{border-color:#a78bfa;box-shadow:0 0 18px rgba(124,92,255,.45)}
+.scene .spot[data-a="win:arena"]{border-color:#fb7185;box-shadow:0 0 18px rgba(225,29,72,.45)}
+.scene .spot[data-a="win:shop"]{border-color:#22d3ee;box-shadow:0 0 18px rgba(8,145,178,.45)}
+.scene .spot[data-a="win:patrol"]{border-color:#fbbf24;box-shadow:0 0 18px rgba(217,119,6,.45)}
