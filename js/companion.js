@@ -21,7 +21,7 @@ const SPECIES=[
  ['Ancient Oak','hp','#7a5a2e','leaf'],['Crown Wisp','crit','#ffe94a','crown']];
 const ensureComp=()=>{S.comps=S.comps||[];S.compEq=S.compEq||null;S.cid=S.cid||1;
  S.cpity=S.cpity||0;if(S.ccrys==null)S.ccrys=30}; /* starter crystals: first summons */
-ensureComp();
+ensureComp();window.COMP=SPECIES;
 const compBuff=k=>(k.r+1)*3;
 const compName=k=>SPECIES[k.sp][0];
 function compArt(k,size){const[, ,col,trait]=SPECIES[k.sp];size=size||44;
