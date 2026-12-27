@@ -61,7 +61,8 @@ A.kaiview=id=>{ensureKai();const k=S.kais.find(x=>x.id===+id);if(!k)return;
   <p><small>${KSETS[k.set].ab}</small></p></div>
   <p>Equipped: ${eq?`<b style="color:${KCOL[eq.r]}">${KRAR[eq.r]} ${KSETS[eq.set].n}</b> (+${kaiBuff(eq)}% ${KSETS[eq.set].st.toUpperCase()})`:'none'}</p>
   ${isEq?'<p>This Kai is equipped.</p>':`<p>CP ${fmt(before.cp)} → <b style="color:${dcp>=0?'#5ee06a':'#ff8a8a'}">${fmt(after.cp)} (${dcp>=0?'+':''}${dcp})</b></p>${rows}`}
-  <p>${isEq?btn('close','Close',true,'go'):btn('kaiwear:'+k.id,'Equip',true,'go')+' '+btn('kaiabsorb:'+k.id,'Absorb (+'+fmt(absorbOre(k.r))+' ore, +'+fmt(absorbGold(k.r))+' gold, +'+(kaiBuff(k)/10)+'% '+KSETS[k.set].st.toUpperCase()+' forever)')+' '+btn('close','Close')}</p>`)};
+  ${isEq?'':'<p><small>Absorb: +'+fmt(absorbOre(k.r))+' ore · +'+fmt(absorbGold(k.r))+' gold · +'+(kaiBuff(k)/10)+'% '+KSETS[k.set].st.toUpperCase()+' forever</small></p>'}
+  <p>${isEq?btn('close','Close',true,'go'):btn('kaiwear:'+k.id,'Equip',true,'go')+' '+btn('kaiabsorb:'+k.id,'Absorb',true)+' '+btn('close','Close',true)}</p>`)};
 /* gacha merge: 3 identical Kai (same set + rarity) -> 1 of the next
    rarity. Common merge 1K ore + 200 gold; ore x3 and gold x4 per
    rarity step. The equipped Kai is never consumed. */
