@@ -316,7 +316,10 @@ function stageListHTML(r){const done=S.done[S.hard][r],MAX=stagesIn(r);
  for(let n=1;n<=MAX;n++){const st=n<=done?'won':n===done+1?'now':'lock';
   h+=`<button class="stage-row ${st}" data-a="stagefocus:${n}"><b>${globalStage(r,n)}</b><span>${stagePlace(r,n)}</span><small>${n<=done?'Cleared':n===done+1?'Next':'Locked'}</small></button>`}
  return h+'</div>'}
-A.stagefocus=x=>{focusN=+x;overview=false;render();flyFocus()};
+A.stagefocus=x=>{focusN=+x;overview=false;render();
+ if(globeMap){globeMap.jumpTo({center:stopAt(S.realm,focusN),zoom:16,pitch:55,bearing:-14});
+  stageSig='';drawStages()}
+ if(A.stage)A.stage(focusN)};
 function flyFocus(){if(!globeMap)return;stageSig='';drawStages();
  globeMap.flyTo(overview?{center:REALM_GEO[S.realm].c,zoom:6.2,pitch:0,bearing:0,duration:1400,essential:true}:{center:stopAt(S.realm,focusN),zoom:16,pitch:55,bearing:-14,duration:1400,essential:true});}
 A.stageprev=()=>{focusN=Math.max(1,(focusN||1)-1);overview=false;render();flyFocus()};
