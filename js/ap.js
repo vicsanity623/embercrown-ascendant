@@ -42,14 +42,28 @@ document.head.append(style);
 /* animated run: knight dashes, progress counts, then loot grid */
 function runAnim(title,total,done){
  anim++;const id=anim;
- modal(`<h3>${title}</h3><canvas id="cv" width="420" height="180" style="width:100%;border-radius:10px"></canvas><div id="end"><p id="prog">0/${total}</p></div>`);
+ modal(`<h3>${title}</h3><div id="sweepwrap" style="position:relative;border-radius:10px;overflow:hidden;background:radial-gradient(ellipse at 70% 0,#3a1020,#0a0614 70%)"><canvas id="cv" width="420" height="180" style="width:100%;display:block;position:relative;z-index:2"></canvas></div><div id="end"><p id="prog">0/${total}</p></div>`);
+ let stopSweepFire=null;
+ if(window.startFire){const wrap=$('sweepwrap');
+  const pal=S.realm>=7?[0x2a0a4a,0x7c3aed,0xe9d5ff]:[0x8f0013,0xff3d00,0xffb03a];
+  stopSweepFire=startFire(wrap,pal,1.15);
+  wrap.querySelectorAll('div').forEach(d=>d.style.zIndex='1');}
+ const done0=done;done=()=>{if(stopSweepFire)stopSweepFire();done0()};
  const cv=$('cv'),c=cv.getContext('2d'),t0=performance.now(),dur=Math.min(2600,700+total*160);
  (function frame(now){
   if(id!==anim)return;
   const p=Math.min(1,(now-t0)/dur),n=Math.floor(p*total);
-  const g=c.createLinearGradient(0,0,0,180);g.addColorStop(0,'#241a33');g.addColorStop(1,'#141021');
-  c.fillStyle=g;c.fillRect(0,0,420,180);
-  c.fillStyle='#3a2c22';c.fillRect(0,138,420,42);
+  c.clearRect(0,0,420,180);
+  c.fillStyle='#f5c542';c.beginPath();c.arc(368,34,17,0,7);c.fill();
+  c.fillStyle='rgba(245,197,66,.18)';c.beginPath();c.arc(368,34,30,0,7);c.fill();
+  c.fillStyle='#0d0a1c';
+  for(let k=0;k<9;k++){const x=((k*64-(now/22)%64)+448)%448-14,h=54+((k*37)%70);
+   c.beginPath();c.moveTo(x,140);c.lineTo(x+9,140-h);c.lineTo(x+18,140);c.closePath();c.fill();
+   c.fillStyle='rgba(245,197,66,.75)';c.fillRect(x+7,140-h+16,3,9);c.fillStyle='#0d0a1c'}
+  c.fillStyle='rgba(255,150,50,.85)';
+  for(let k=0;k<26;k++){const ex=(k*67+now/9)%420,ey=170-((k*43+now/14)%150);
+   c.fillRect(ex,ey,2,2)}
+  c.fillStyle='rgba(10,6,16,.88)';c.fillRect(0,138,420,42);
   c.fillStyle='rgba(255,200,120,.25)';for(let k=0;k<8;k++){const x=((k*70-(now/6)%70)+420)%420;c.fillRect(x,150+(k%3)*9,26,3)}
   const kx=70+Math.sin(now/90)*6,ky=138-Math.abs(Math.sin(now/110))*8;
   c.save();c.translate(kx,ky);
