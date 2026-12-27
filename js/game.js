@@ -85,6 +85,9 @@ function tick(){const now=Date.now(),step=CONFIG.staminaRegenSec*1e3,n=Math.floo
 const btn=(a,t,on=true,cls='')=>`<button data-a="${a}" class="${cls}" ${on?'':'disabled'}>${t}</button>`;
 function header(){const e=$('top');if(!e)return;const mid=new Date();mid.setHours(24,0,0,0);e.innerHTML=`<div class="row"><b>Lv ${S.lv}</b><span>Power ${fmt(power())}</span>${btn('mute',S.mute?'Sound off':'Sound on')}</div><div class="bar"><i style="width:${S.xp/need()*100}%"></i></div><div class="row"><span>Stamina ${S.stam}/${CONFIG.stamina}</span><span>Gold ${fmt(S.gold)}</span><span>Ore ${fmt(S.ore)}</span><span>Embers ${fmt(S.ember)}</span></div>`}
 const card=(t,b)=>`<div class="card"><h3>${t}</h3>${b}</div>`;
+/* Workshop tabs: one row always (inline, so a stale cached stylesheet
+   cannot wrap Synthesis onto a second row) */
+const wsTabs=()=>'<div class="row ws-tabs" style="flex-wrap:nowrap">'+['craft','upgrade','summon','rune','grind','synthesis'].map(x=>`<button data-a="sub:${x}" class="${x===sub?'go':''}" style="flex:1;min-width:0;padding:7px 1px;min-height:36px;font-size:12px;white-space:nowrap">${x[0].toUpperCase()+x.slice(1)}</button>`).join('')+'</div>';
 const itemBox=(i,extra='')=>`<div class="item r${i.r}" style="--c:${COL[i.r]}">${svg(i.s)}<br>${RAR[i.r]} ${i.name||NAMES[i.s]} +${i.plus}<br><b>${SETS[setOf(i)].n} set</b><br>${STAT[i.s]} ${fmt(val(i))}<br>${i.sub} +${i.sv}%${i.sub2?", "+i.sub2+" +"+i.sv2+"%":""}<br>${extra}</div>`;
 const V={
  home(){const ms=new Date().setHours(24,0,0,0)-Date.now(),d=S.daily!==today(),h=hours();
@@ -93,7 +96,7 @@ const V={
   +card('Patrol rewards',`<p>The higher your level, the higher your rewards.</p><div class="bar"><i style="width:${h/CONFIG.patrolHours*100}%"></i></div><p>${h.toFixed(2)} of ${CONFIG.patrolHours}h: ${desc(patrolR())}, ${Math.min(36,Math.floor(h*3))} AP Potions</p>`+btn('patrol','CLAIM',h>=CONFIG.patrolHours,'go')+(h<CONFIG.patrolHours?`<p><small>Patrol must fill completely (${CONFIG.patrolHours}h) before claiming.</small></p>`:''))},
  map(){const r=S.realm,h=S.hard,done=S.done[h][r];let b='';for(let n=1;n<=50;n++)b+=btn('stage:'+n,n+(n%2?'':' Boss'),n<=done+1,n===done+1?'go':'');
   return `<div class="row">${REALMS.map((x,i)=>btn('realm:'+i,ROMAN[i],i===0||S.done[0][i-1]>=20,i===r?'go':'')).join('')}</div>`+card(REALMS[r],btn('hard',h?'Hard':'Normal')+` Cleared ${done}/50. Clear 20 to open the next realm.<div class="grid">${b}</div>`)},
- forge(){const tabs=['craft','upgrade','summon','rune','grind','synthesis'].map(x=>btn('sub:'+x,x[0].toUpperCase()+x.slice(1),true,x===sub?'go':'')).join('');let b='';
+ forge(){let b='';
   const list=[...S.inv].sort((a,c)=>c.r-a.r||val(c)-val(a));
   if(sub==='craft')b=`<p>Cost: ${CONFIG.craftOre} ore and ${fmt(craftCost())} gold. Random rarity and sub-stat; better gear equips itself.</p><div class="grid">`+SLOTS.map(s=>btn('craft:'+s,svg(s)+'<br>'+s,S.ore>=CONFIG.craftOre&&S.gold>=craftCost())).join('')+`</div><p>Collection ${new Set(S.inv.map(i=>i.s+i.r)).size}/25 kinds held</p>`;
   if(sub==='summon')b=`<p>Embers buy pulls. Rare or better guaranteed within ${CONFIG.pity} (${S.pity}/${CONFIG.pity}).</p>`+btn('summon:gear','Summon gear ('+CONFIG.summonCost+')',S.ember>=CONFIG.summonCost,'go')+btn('summon:pet','Summon pet ('+CONFIG.summonCost+')',S.ember>=CONFIG.summonCost,'go');
@@ -104,7 +107,7 @@ const V={
    +(q.length?'<p><b>Waiting</b></p>'+q.map((e,i)=>{const left=e.end-Date.now();
     return `<div class="row line"><span>${RAR[e.r]} to ${RAR[e.r+1]} · ${NAMES[e.s]}</span><button class="synclaim" data-a="synclaim:${i}" data-end="${e.end}" ${left>0?'disabled':''}>${left>0?mmss(Math.ceil(left/1000)):'CLAIM'}</button></div>`}).join(''):'')}
   if(sub==='rune')b=runeView();
-  return card('Workshop',`<div class="row ws-tabs">${tabs}</div>${b}`)},
+  return card('Workshop',wsTabs()+b)},
  arena(){const left=CONFIG.arenaTries-S.q.arena;return bossView()+card('Arena, rank '+Math.max(1,500-S.rank),`<p>${left} challenges left today. Wins climb the ladder.</p>`+['Squire Brann','Huntress Ilse','Warden Oke'].map((n,i)=>btn('duel:'+i,n+' ('+fmt(power()*[.8,.95,1.1][i])+')',left>0)).join(''))+card('Endless tower',`<p>Floor ${S.tower+1}. Rewards grow each floor.</p>`+btn('tower','Climb',true,'go'))},
  hero(){const s=stats();return card('Stats',Object.entries(s).map(([k,v])=>`${k.toUpperCase()} ${fmt(v)}`).join(', ')+`<p>${S.pts} points (each +1%)</p>`+Object.keys(S.al).map(k=>btn('al:'+k,k+' '+S.al[k],S.pts>0)).join('')+btn('respec','Free respec'))
   +card('Gear (tap to equip)','<div class="grid">'+[...S.inv].sort((a,b)=>b.r-a.r).map(i=>itemBox(i,btn('equip:'+i.id,S.eq[i.s]===i.id?'Worn':'Equip',S.eq[i.s]!==i.id))).join('')+'</div>')

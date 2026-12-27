@@ -47,7 +47,6 @@ function detail(r){
 }
 const oldForge=V.forge;
 V.forge=function(){if(sub!=='craft')return oldForge();book();
- const tabs=['craft','upgrade','summon','rune','grind','synthesis'].map(x=>btn('sub:'+x,x[0].toUpperCase()+x.slice(1),true,x===sub?'go':'')).join('');
  const slotTabs=SLOTS.map(s=>`<button data-a="slot:${s}" class="${s===slotTab?'on':''}">${art(ICON[s])}</button>`).join('');
  const ORDER=[];for(let t=0;t<11;t++)for(const sl of SLOTS)ORDER.push(RECIPES.find(x=>x.s===sl&&x.t===t));
  const qTarget=ORDER[S.craftQuest||0];
@@ -56,7 +55,7 @@ V.forge=function(){if(sub!=='craft')return oldForge();book();
   ${icon(r)}<span class="st">${STAT[r.s].toUpperCase()}<b>${fmt((lo+hi)/2)}</b></span>
   ${open?'':`<span class="lock">Stage ${r.st}</span>`}${qTarget&&qTarget.id===r.id?'<span class="qbubble"></span>':''}</button>`}).join('');
  const r=RECIPES.find(x=>x.id===sel&&x.s===slotTab)||RECIPES.find(x=>x.s===slotTab);
- return `<div class="row ws-tabs">${tabs}</div><div class="nc">
+ return wsTabs()+`<div class="nc">
  <div class="nc-tabs">${slotTabs}</div>
  <div class="nc-grid">${tiles}</div>
  <p style="margin:5px 2px 0"><small>Completion ${Object.keys(S.crafted).length}/${RECIPES.length} · Order of unlocking</small></p>
