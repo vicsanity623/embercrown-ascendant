@@ -41,6 +41,26 @@ A.kaiwear=id=>{ensureKai();const k=S.kais.find(x=>x.id===+id);if(!k)return;
  showStatChange(before,KRAR[k.r]+' '+KSETS[k.set].n+' equipped',
   `+${kaiBuff(k)}% ${KSETS[k.set].st.toUpperCase()}`)};
 
+
+/* tap a Kai: details + comparison vs equipped, equip from here */
+A.kaiview=id=>{ensureKai();const k=S.kais.find(x=>x.id===+id);if(!k)return;
+ const eq=S.kais.find(x=>x.id===S.kaiEq);
+ const copies=S.kais.filter(x=>x.set===k.set&&x.r===k.r).length;
+ const isEq=eq&&eq.set===k.set&&eq.r===k.r;
+ const before=statSnap();
+ const keep=S.kaiEq;S.kaiEq=k.id;const after=statSnap();S.kaiEq=keep;
+ const dcp=Math.round(after.cp-before.cp);
+ const rows=['hp','atk','def','spd','crit'].map(st=>{
+  const d=after[st]-before[st];if(Math.abs(d)<.5)return '';
+  const f=v=>st==='crit'?v.toFixed(1)+'%':fmt(v);
+  return `<p style="margin:2px 0">${st.toUpperCase()} ${f(before[st])} → <b style="color:${d>0?'#5ee06a':'#ff8a8a'}">${f(after[st])} (${d>0?'+':''}${st==='crit'?d.toFixed(1)+'%':fmt(d)})</b></p>`}).join('');
+ modal(`<div style="text-align:center">${kaiArt(k,110)}
+  <h3 style="color:${KCOL[k.r]}">${KRAR[k.r]} ${KSETS[k.set].n}</h3>
+  <p><b>+${kaiBuff(k)}% ${KSETS[k.set].st.toUpperCase()}</b> · owned x${copies}</p>
+  <p><small>${KSETS[k.set].ab}</small></p></div>
+  <p>Equipped: ${eq?`<b style="color:${KCOL[eq.r]}">${KRAR[eq.r]} ${KSETS[eq.set].n}</b> (+${kaiBuff(eq)}% ${KSETS[eq.set].st.toUpperCase()})`:'none'}</p>
+  ${isEq?'<p>This Kai is equipped.</p>':`<p>CP ${fmt(before.cp)} → <b style="color:${dcp>=0?'#5ee06a':'#ff8a8a'}">${fmt(after.cp)} (${dcp>=0?'+':''}${dcp})</b></p>${rows}`}
+  <p>${isEq?btn('close','Close',true,'go'):btn('kaiwear:'+k.id,'Equip',true,'go')+' '+btn('close','Close')}</p>`)};
 /* gacha merge: 3 identical Kai (same set + rarity) -> 1 of the next
    rarity. Common merge 1K ore + 200 gold; ore x3 and gold x4 per
    rarity step. The equipped Kai is never consumed. */
@@ -111,7 +131,7 @@ V.hero=function(){ensureKai();let h=oldHero();
    const tapId=hasEq?S.kaiEq:k.id,c=mergeCost(k.r);
    const canMerge=ci===0&&k.r<KRAR.length-1&&uneqCount(k.set,k.r)>=3;
    return `<div class="item kai-stack" style="--c:${KCOL[k.r]};border-color:${KCOL[k.r]}">
-    <button class="kai-main" data-a="kaiwear:${tapId}">${kaiArt(k,44)}<br>${KSETS[k.set].n}<br><small style="color:${KCOL[k.r]}">${KRAR[k.r]}</small><br><b>+${kaiBuff(k)}% ${KSETS[k.set].st.toUpperCase()}</b>${hasEq?'<br>EQUIPPED':''}</button>
+    <button class="kai-main" data-a="kaiview:${k.id}">${kaiArt(k,44)}<br>${KSETS[k.set].n}<br><small style="color:${KCOL[k.r]}">${KRAR[k.r]}</small><br><b>+${kaiBuff(k)}% ${KSETS[k.set].st.toUpperCase()}</b>${hasEq?'<br>EQUIPPED':''}</button>
     <b class="kai-count">${chunk.length}/9</b>
     ${k.r>=KRAR.length-1?'<small class="kai-max">MAX RARITY</small>':canMerge?`<button class="kai-merge" data-a="kaimerge:${k.set}.${k.r}" ${S.ore>=c.ore&&S.gold>=c.gold?'':'disabled'}>MERGE 3 -&gt; ${KRAR[k.r+1]}<br><small>${fmt(c.ore)} ore + ${fmt(c.gold)} gold</small></button>`:''}
    </div>`})}).join('');
