@@ -46,8 +46,8 @@ window.equippedCompanion=()=>{ensureComp();
  return k?{name:compName(k),color:SPECIES[k.sp][2],r:k.r}:null};
 /* crystals from world victories with a companion equipped */
 const rewardBeforeComp=reward;
-reward=function(r,n,h){const o=rewardBeforeComp(r,n,h);ensureComp();
- if(S.compEq&&S.comps.some(k=>k.id===S.compEq)){
+reward=function(r,n,h){const first=!won(r,n,h);const o=rewardBeforeComp(r,n,h);ensureComp();
+ if(first&&S.compEq&&S.comps.some(k=>k.id===S.compEq)){
   const c=(1+Math.floor(r/2)+(n%10===0?2:0))*(h?2:1);
   S.ccrys+=c;o.extra.push('Companion Crystal x'+c)}
  return o};
