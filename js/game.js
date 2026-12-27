@@ -48,6 +48,10 @@ function stats(){ensure();const k=scale(S.lv),s={hp:200*k,atk:22*k,def:6*k,spd:1
  for(const a in S.al)pct[a]+=S.al[a];
  for(const a of['hp','atk','def','spd'])s[a]*=1+pct[a]/100;s.crit=Math.min(80,s.crit+pct.crit*.5);return s}
 const power=(s=stats())=>s.hp/8+s.atk*2+s.def*2+s.spd+s.crit*5;
+const statSnap=()=>{const s=stats();return{...s,cp:power(s)}};
+/* level-up style before -> after banner; note shows only when the
+   player's own stats did not move (unequipped gear/rune, capped stat) */
+function showStatChange(before,title,note){const after=statSnap(),changed=['hp','atk','def','spd','crit'].some(k=>Math.abs(after[k]-before[k])>=.5);if(window.cpBanner)cpBanner(before,after,title,changed?'':(note||''));else toast(title)}
 function makeItem(slot,r){const st=STAT[slot],base={atk:8,hp:60,def:3,crit:4,spd:4}[st],flat=st==='atk'||st==='hp'||st==='def';
  const i={id:S.nid++,s:slot,r,plus:0,v:CONFIG.randomGear*base*(flat?scale(S.lv):1+S.lv/100)*CONFIG.rarityMult[r]*(.85+Math.random()*.3),sub:['hp','atk','def','spd','crit'][R(5)],sv:(r+1)*(2+R(4))};S.inv.push(i);
  const cur=S.inv.find(x=>x.id===S.eq[slot]);if(!cur||val(i)>val(cur))S.eq[slot]=i.id;return i}
@@ -126,7 +130,7 @@ const A={
   if(res.win){S.tower=n;gain(w);bump('win');save();if(n%2===0)extraMsg='. '+dropRune(n*3)}show(res,desc(w)+extraMsg)},
  craft:s=>{const c=craftCost();if(S.ore<CONFIG.craftOre||S.gold<c)return;S.ore-=CONFIG.craftOre;S.gold-=c;bump('craft');beep(440,.2);reveal(makeItem(s,roll()))},
  summon:t=>{if(S.ember<CONFIG.summonCost)return;S.ember-=CONFIG.summonCost;S.pity++;beep(660,.3);const r=roll(S.pity>=CONFIG.pity?2:0);if(r>=2)S.pity=0;if(t==='gear')return reveal(makeItem(SLOTS[R(5)],r));const n=R(PETS.length);S.pets[n]=(S.pets[n]||0)+1+r;modal(`<h3>${PETS[n][0]}</h3><p>Now level ${S.pets[n]}.</p>${closeBtn}`)},
- up:id=>{const i=S.inv.find(i=>i.id===+id);if(!i||i.plus>=15||S.gold<upCost(i))return;S.gold-=upCost(i);bump('up');if(Math.random()*100<CONFIG.upgradeRate[i.plus]){i.plus++;toast('Success +'+i.plus);beep(990,.2)}else{toast('Failed, level kept');beep(160,.2)}},
+ up:id=>{const i=S.inv.find(i=>i.id===+id);if(!i||i.plus>=15||S.gold<upCost(i))return;const before=statSnap(),itemBefore=val(i);S.gold-=upCost(i);bump('up');if(Math.random()*100<CONFIG.upgradeRate[i.plus]){i.plus++;showStatChange(before,'Success +'+i.plus,`Item ${STAT[i.s].toUpperCase()} ${fmt(itemBefore)} → ${fmt(val(i))} (+${fmt(val(i)-itemBefore)})`);beep(990,.2)}else{toast('Failed, level kept');beep(160,.2)}},
  grind:id=>{const i=S.inv.find(i=>i.id===+id);if(!i||S.eq[i.s]===i.id)return;S.ore+=(i.r+1)*4+i.plus*2;S.ember+=i.r>1?i.r*5:0;remove([i.id]);beep(250)},
  grindall:()=>S.inv.filter(i=>i.r<2&&S.eq[i.s]!==i.id).forEach(i=>A.grind(i.id)),
  syn:x=>{const r=+x,p=spare(r).slice(0,3),g=CONFIG.synGold[r];if(p.length<3||S.gold<g)return;

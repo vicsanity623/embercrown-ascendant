@@ -22,9 +22,11 @@ function runePct(i,lv){
  const r=RUNES[i],mult=1+runeReward()/100;
  return [[r[1],(2+lv*1.2)*mult],[r[2],(1+lv*.7)*mult]];
 }
+/* chain onto the previous extra() (sets + Kai buff) instead of
+   replacing it, or the equipped Kai's stat buff silently drops out */
+const extraBeforeRunes=extra;
 extra=function(pct){
- const n=[0,0,0];for(const i of worn())n[setOf(i)]++;
- SETS.forEach((x,k)=>{if(n[k]>=2)pct[x.two[0]]+=x.two[1];if(n[k]>=4)pct[x.four[0]]+=x.four[1]});
+ extraBeforeRunes(pct);
  for(const i of S.runeEq)for(const[st,v]of runePct(i,runeLevel(i)))pct[st]+=v;
 };
 dropRune=function(l){
@@ -100,9 +102,18 @@ A.selrune=x=>{selRune=+x;render()};
 A.uprune=x=>{
  runeInit();const i=+x,lv=runeLevel(i),cost=fragCost(lv);
  if(S.frag<cost||S.ember<1)return;
+ const before=statSnap(),pctBefore=runePct(i,lv);
  S.frag-=cost;S.ember-=1;S.runeLv[i]=lv+1;
- beep(880,.2);toast(RUNES[i][0]+"'s Rune +"+(lv+1));save();render();
+ const pctAfter=runePct(i,lv+1);
+ const note=pctBefore.map(([st,v],n)=>`${st.toUpperCase()} +${v.toFixed(1)}% → +${pctAfter[n][1].toFixed(1)}%`).join('<br>');
+ beep(880,.2);save();render();
+ showStatChange(before,RUNES[i][0]+"'s Rune +"+(lv+1),note);
 };
 A.eqrune=x=>{runeInit();const i=+x;
- if(S.runeEq.length<5&&!S.runeEq.includes(i))S.runeEq.push(i);save();render()};
-A.uneqrune=x=>{runeInit();S.runeEq=S.runeEq.filter(k=>k!==+x);save();render()};
+ if(S.runeEq.length>=5||S.runeEq.includes(i))return;
+ const before=statSnap();S.runeEq.push(i);save();render();
+ showStatChange(before,RUNES[i][0]+"'s Rune equipped")};
+A.uneqrune=x=>{runeInit();const i=+x;
+ if(!S.runeEq.includes(i))return;
+ const before=statSnap();S.runeEq=S.runeEq.filter(k=>k!==i);save();render();
+ showStatChange(before,RUNES[i][0]+"'s Rune unequipped")};

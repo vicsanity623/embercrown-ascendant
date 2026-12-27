@@ -35,7 +35,11 @@ A.summon=t=>{ensureKai();if(S.ember<COST)return;S.ember-=COST;beep(880,.35);
  const frags=tier*25;S.frag=(S.frag||0)+frags;
  modal(`<h3>Rune Fragments</h3><p style="font-size:20px">+${frags} Rune Fragments</p>
  <p><small>Upgrade your runes in Workshop - Rune.</small></p>${closeBtn}`);save();render()};
-A.kaiwear=id=>{ensureKai();S.kaiEq=+id;A.close();toast('Kai equipped');save();render()};
+A.kaiwear=id=>{ensureKai();const k=S.kais.find(x=>x.id===+id);if(!k)return;
+ if(S.kaiEq===k.id){A.close();toast(KSETS[k.set].n+' already equipped');render();return}
+ const before=statSnap();S.kaiEq=k.id;A.close();save();render();
+ showStatChange(before,KRAR[k.r]+' '+KSETS[k.set].n+' equipped',
+  `+${kaiBuff(k)}% ${KSETS[k.set].st.toUpperCase()}`)};
 /* replace summon tab content */
 const oldForge=V.forge;
 V.forge=function(){let h=oldForge();if(sub!=='summon')return h;ensureKai();
