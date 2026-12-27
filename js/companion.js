@@ -71,6 +71,25 @@ A.compwear=id=>{ensureComp();const k=S.comps.find(x=>x.id===+id);if(!k)return;
  const before=statSnap();S.compEq=k.id;A.close();save();render();
  showStatChange(before,CRAR[k.r]+' '+compName(k)+' equipped',
   `+${compBuff(k)}% ${SPECIES[k.sp][1].toUpperCase()}`)};
+
+/* tap a companion: details + comparison vs equipped, equip from here */
+A.compview=id=>{ensureComp();const k=S.comps.find(x=>x.id===+id);if(!k)return;
+ const eq=S.comps.find(x=>x.id===S.compEq);
+ const copies=S.comps.filter(x=>x.sp===k.sp&&x.r===k.r).length;
+ const isEq=eq&&eq.sp===k.sp&&eq.r===k.r;
+ const before=statSnap();
+ const keep=S.compEq;S.compEq=k.id;const after=statSnap();S.compEq=keep;
+ const dcp=Math.round(after.cp-before.cp);
+ const rows=['hp','atk','def','spd','crit'].map(st=>{
+  const d=after[st]-before[st];if(Math.abs(d)<.5)return '';
+  const f=v=>st==='crit'?v.toFixed(1)+'%':fmt(v);
+  return `<p style="margin:2px 0">${st.toUpperCase()} ${f(before[st])} → <b style="color:${d>0?'#5ee06a':'#ff8a8a'}">${f(after[st])} (${d>0?'+':''}${st==='crit'?d.toFixed(1)+'%':fmt(d)})</b></p>`}).join('');
+ modal(`<div style="text-align:center">${compArt(k,110)}
+  <h3 style="color:${CCOL[k.r]}">${CRAR[k.r]} ${compName(k)}</h3>
+  <p><b>+${compBuff(k)}% ${SPECIES[k.sp][1].toUpperCase()}</b> · owned x${copies}</p></div>
+  <p>Equipped: ${eq?`<b style="color:${CCOL[eq.r]}">${CRAR[eq.r]} ${compName(eq)}</b> (+${compBuff(eq)}% ${SPECIES[eq.sp][1].toUpperCase()})`:'none'}</p>
+  ${isEq?'<p>This companion is equipped.</p>':`<p>CP ${fmt(before.cp)} → <b style="color:${dcp>=0?'#5ee06a':'#ff8a8a'}">${fmt(after.cp)} (${dcp>=0?'+':''}${dcp})</b></p>${rows}`}
+  <p>${isEq?btn('close','Close',true,'go'):btn('compwear:'+k.id,'Equip',true,'go')+' '+btn('close','Close')}</p>`)};
 const compGroups=()=>{ensureComp();const g={};
  for(const k of S.comps){const key=k.sp+':'+k.r;(g[key]=g[key]||[]).push(k)}
  return Object.values(g).sort((a,b)=>b[0].r-a[0].r||a[0].sp-b[0].sp)};
@@ -118,7 +137,7 @@ window.companionListHTML=function(){ensureComp();
   return chunks.map((chunk,ci)=>{const k=chunk[0],hasEq=chunk.some(x=>x.id===S.compEq);
    const c=mergeCost(k.r),canMerge=ci===0&&k.r<CRAR.length-1&&uneqComp(k.sp,k.r)>=3;
    return `<div class="item kai-stack" style="--c:${CCOL[k.r]};border-color:${CCOL[k.r]}">
-    <button class="kai-main" data-a="compwear:${hasEq?S.compEq:k.id}">${compArt(k,44)}<br>${compName(k)}<br><small style="color:${CCOL[k.r]}">${CRAR[k.r]}</small><br><b>+${compBuff(k)}% ${SPECIES[k.sp][1].toUpperCase()}</b>${hasEq?'<br>EQUIPPED':''}</button>
+    <button class="kai-main" data-a="compview:${k.id}">${compArt(k,44)}<br>${compName(k)}<br><small style="color:${CCOL[k.r]}">${CRAR[k.r]}</small><br><b>+${compBuff(k)}% ${SPECIES[k.sp][1].toUpperCase()}</b>${hasEq?'<br>EQUIPPED':''}</button>
     <b class="kai-count">${chunk.length}/9</b>
     ${k.r>=CRAR.length-1?'<small class="kai-max">MAX RARITY</small>':canMerge?`<button class="kai-merge" data-a="compmerge:${k.sp}.${k.r}" ${S.ccrys>=c.crys&&S.ore>=c.ore?'':'disabled'}>MERGE 3 -&gt; ${CRAR[k.r+1]}<br><small>${fmt(c.crys)} crystals + ${fmt(c.ore)} ore</small></button>`:''}
    </div>`})}).join('');
