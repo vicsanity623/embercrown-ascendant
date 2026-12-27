@@ -143,3 +143,56 @@ body[data-tab="forge"] .card h3{margin:0 0 6px}
 .kai-merge{margin-top:4px;width:100%;min-height:34px;padding:4px 2px;font-size:11px;font-weight:bold;background:linear-gradient(#fff0a8,#e3a428 60%,#b97a14);color:#2b1a0e}
 .kai-merge small{font-weight:normal}
 .kai-max{display:block;margin-top:4px;color:#ffd94a;font-size:10px;letter-spacing:1px}
+/* ===== Elden Earth theme (Dec 27, 2026) =====
+   Deep navy panels, slate borders, purple actions, clean sans.
+   Matches Elden Earth HUD: MAP/BATTLE/BUDDIES/SHOP/MENU. */
+:root{--ink:#eef2f8;--gold:#8b5cf6;--night:#0b1220;--elden-panel:#101a2e;
+ --elden-panel2:#16223a;--elden-line:#2a3a55;--elden-muted:#93a5bf;
+ --elden-purple:#7c5cff;--elden-red:#d92b3a}
+body{font:15px -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;color:var(--ink);
+ background:radial-gradient(ellipse at 50% -10%,#1c2a4a,transparent 60%),
+ linear-gradient(180deg,#0e1626,var(--night) 55%,#0a0f1c) fixed}
+#top,header{background:#0d1526!important;border-bottom:1px solid var(--elden-line)!important}
+.face{border:1px solid var(--elden-line);border-radius:14px;
+ background:radial-gradient(#24365c,#101a2e)}
+.lv{background:linear-gradient(#a78bfa,#7c5cff);color:#fff;font-family:inherit}
+.pill{background:#0d1526;border:1px solid var(--elden-line);border-radius:999px;color:var(--ink)}
+.bar{background:#0a0f1c;border:1px solid var(--elden-line)}
+.bar i{background:linear-gradient(90deg,#3b82f6,#8b5cf6)}
+.card,#modal>div{color:var(--ink);border:1px solid var(--elden-line);border-radius:16px;
+ background:linear-gradient(180deg,var(--elden-panel2),var(--elden-panel));
+ box-shadow:0 6px 18px #000a;padding:12px}
+.card::before,#modal>div::before{display:none}
+h3{color:#fff;text-shadow:none;letter-spacing:.4px}
+button{color:var(--ink);background:linear-gradient(#1d2a47,#141f36);
+ border:1px solid var(--elden-line);border-radius:12px;box-shadow:none;font-family:inherit}
+button.go{background:linear-gradient(90deg,#6d4aff,#9b5cff);color:#fff;font-weight:700;
+ border-color:#8b5cf6;box-shadow:0 4px 14px #7c5cff55}
+button.go.dot,button[data-a="daily"],button[data-a="patrol"]:not(:disabled){
+ animation:eldenGlow 1.2s infinite alternate}
+@keyframes eldenGlow{to{box-shadow:0 0 18px 4px #8b5cf6}}
+#nav{background:#0b1220!important;border-top:1px solid var(--elden-line)!important;
+ box-shadow:0 60px 0 60px #0b1220}
+#nav button{background:transparent!important;border:1px solid transparent;color:var(--elden-muted);
+ border-radius:14px}
+#nav button.go{background:linear-gradient(180deg,#3a2a63,#241a45)!important;color:#fff;
+ border-color:#7c5cff;box-shadow:none}
+.item{background:radial-gradient(#1d2a47,#101a2e);color:var(--ink);border-radius:12px}
+.bag{background:#0a0f1c;border:1px solid var(--elden-line);border-radius:12px}
+.stage{background:radial-gradient(#24365c,#0d1526);border:1px solid var(--elden-line);
+ border-radius:16px}
+.socks .tile{--c:var(--elden-line)}
+.cp{color:#a78bfa}
+.dhead{background:#0d1526;color:var(--ink)}
+.cpbox{background:#0d1526;color:var(--ink);border:1px solid var(--elden-line);border-radius:12px}
+input[type=range]{accent-color:#7c5cff}
+.rtabs{background:#0d1526ee}
+button.node{border-color:#c7d2e4}
+button.node.won{background:linear-gradient(#a78bfa,#7c5cff);color:#fff}
+button.node.now{background:var(--elden-red);animation:eldenGlow 1s infinite alternate}
+#toast{color:#fff}
+.kai-count{background:#0d1526;border-color:#7c5cff;color:#c4b5fd}
+.kai-merge{background:linear-gradient(90deg,#6d4aff,#9b5cff);color:#fff}
+.kai-max{color:#c4b5fd}
+.quests button{background:#0d1526dd}
+.spot{background:#0d1526dd;border-color:var(--elden-line)}

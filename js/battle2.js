@@ -10,8 +10,6 @@ const TOWER_PAL=['#171129','#312445','#ffd94a'];
 const TOWER_SCENE={hill1:'rgba(32,24,54,.92)',hill2:'rgba(18,13,34,.95)',sil:'rgba(11,8,22,.96)',win:'rgba(255,217,74,.55)',mist:'rgba(255,220,140,.10)',haze:'rgba(44,32,64,.20)',fore:'rgba(9,6,18,.97)',trees:false,shards:false,pillars:true};
 const LINES=['I can do this!','Let\'s go!','I\'ll crush you!','Success!'];
 const MLINES=['Ugh!','Groan..','Who\'s that?!','Do you think I\'ll defeat?!'];
-const NC_SWORD=new Image();NC_SWORD.crossOrigin='anonymous';
-NC_SWORD.src='https://raw.githubusercontent.com/planetarium/NineChronicles/development/nekoyume/Assets/Resources/UI/Icons/Item/13100000.png';
 function drawKnight(c,x,y,s,t,atk,hurt,opts){opts=opts||{};const cloak=opts.cloak||'#a02818';
  /* Journey-style cloaked being: red cloak, void hood, gold trim, scarf, stab thrust */
  c.save();c.translate(x,y+Math.sin(t/420)*2.5*s);c.scale(s,s);
@@ -65,9 +63,7 @@ function drawKnight(c,x,y,s,t,atk,hurt,opts){opts=opts||{};const cloak=opts.cloa
  c.strokeStyle='#7a1a14';c.lineWidth=9;c.lineCap='round';
  c.beginPath();c.moveTo(12,-66);c.lineTo(hx,hy);c.stroke();
  c.save();c.translate(hx,hy);c.rotate(-.06-thrust*.05);
- if(NC_SWORD.complete&&NC_SWORD.naturalWidth){
-  c.save();c.rotate(1.02);c.drawImage(NC_SWORD,-32,-66,64,64);c.restore();
- }else{
+ {
   c.fillStyle='#eef3ff';c.beginPath();
   c.moveTo(4,-2.6);c.lineTo(46,-1);c.lineTo(56,0);c.lineTo(46,1.6);c.lineTo(4,2.6);c.closePath();c.fill();
   c.fillStyle='#f0b94a';c.fillRect(0,-6,4.5,12);
@@ -412,7 +408,7 @@ show.skip=null;
 /* stage detail: right-side parchment panel like NC */
 const SHAPES=['M17 3 L29 14 L24 30 L10 30 L5 14 Z','M17 3 Q30 14 26 26 Q17 33 8 26 Q4 14 17 3','M6 28 L14 6 L22 18 L28 8 L28 28 Z','M17 4 a13 13 0 1 0 .1 0 M17 11 a6 6 0 1 0 .1 0','M8 6 h18 v18 h-18 Z M13 11 h8 v8 h-8 Z','M17 3 L21 13 L32 14 L23 21 L26 32 L17 25 L8 32 L11 21 L2 14 L13 13 Z'];
 const HUES=['#ff9a52','#8fe3ff','#a6d977','#e8c87a','#9fb0c8','#c9a8ff','#ff7a9a','#7ae0c8'];
-function matIcon(m,size){if(window.ncMat&&ncMat(m,size||40))return ncMat(m,size||40);let h=0;for(const ch of m)h=(h*31+ch.charCodeAt(0))>>>0;size=size||36;
+function matIcon(m,size){let h=0;for(const ch of m)h=(h*31+ch.charCodeAt(0))>>>0;size=size||36;
  return `<svg viewBox="0 0 34 34" width="${size}" height="${size}"><path d="${SHAPES[h%6]}" fill="${HUES[h%8]}" stroke="#2a1f14" stroke-width="1.5"/></svg>`}
 A.stage=x=>{const n=+x,r=S.realm,h=S.hard;if(!canFight(r,n,h))return;book();
  const foes=stageFoes(r,n,h),mine=power(),req=requiredCP(foes),p=Math.round(winRate(foes)*100),

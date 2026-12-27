@@ -1,8 +1,8 @@
 'use strict';
 /* Pass 1: visual layer only. Game rules and save format live in game.js. */
 const art=(d,fill='none')=>`<svg viewBox="0 0 34 34" aria-hidden="true" style="fill:${fill}"><path d="${d}"/></svg>`;
-const KNIGHT=`<svg viewBox="0 0 50 50" style="stroke:none"><path fill="#c0392b" d="M22 2q18-3 20 14l-12-7z"/><path fill="#cfd8ea" d="M10 24Q11 7 25 7t15 17v17l-7 6H17l-7-6z"/><path fill="#161c36" d="M13 25h24v5h-9v13h-6V30h-9z"/><path fill="#e9b949" d="M23 7h4v18h-4z"/></svg>`;
-const CUR={stam:art('M19 2L7 20h9l-2 12 13-19h-9z','#6fe0ff'),gold:art('M17 4a13 13 0 1 0 .1 0M17 10v14','#e9b949'),ore:art('M8 28L4 17l9-11 12 3 5 13-7 8z','#9fb0c8'),ember:art('M17 3q12 13 9 21-3 8-12 7T7 20l6 4q-3-11 4-21z','#ff7a2e')};
+const KNIGHT=`<svg viewBox="0 0 50 50" style="stroke:none"><path fill="#c0392b" d="M25 4 Q40 12 42 32 Q43 42 46 46 Q25 41 4 46 Q7 42 8 32 Q10 12 25 4Z"/><ellipse cx="25" cy="24" rx="9" ry="11" fill="#07040a"/><circle cx="28.5" cy="23" r="1.8" fill="#ffe9b0"/><path d="M10 43 Q25 38 40 43" stroke="#f0b94a" stroke-width="2" fill="none"/></svg>`;
+const CUR={stam:art('M19 2L7 20h9l-2 12 13-19h-9z','#6fe0ff'),gold:art('M17 3l9 11-9 17L8 14zM8 14h18','#a78bfa'),ore:art('M8 28L4 17l9-11 12 3 5 13-7 8z','#9fb0c8'),ember:art('M9 6h16l5 8-13 15L4 14zM4 14h26M17 29L12 14l5-8 5 8z','#5ee0ff')};
 const NAV={home:'M4 16L17 5l13 11M8 14v15h18V14M14 29v-9h6v9',map:'M4 8l8-3 10 4 8-3v20l-8 3-10-4-8 3zM12 5v20M22 9v20',forge:'M5 12h20q-1 7-8 8v4h5v5H10v-5h4v-4Q6 18 5 12zM22 4l8 6',arena:'M6 5l18 18M28 5L10 23M7 22l5 5M27 22l-5 5',hero:ICON.armor};
 RAR.splice(3,2,'Epic','Legendary');COL.splice(3,2,'#b455e8','#ff4438');
 let lastXp=0;
