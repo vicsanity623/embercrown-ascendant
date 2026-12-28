@@ -55,7 +55,7 @@ V.hero=function(){const s=stats(),old=oldHero().split('<div class="card">');
  const best=PETS.map((p,n)=>n).filter(n=>S.pets[n]).sort((a,b)=>S.pets[b]-S.pets[a])[0];
  const sockets=(S.runeEq||[]).map(k=>`<button class="item tile sock" data-a="runes" aria-label="${RUNES[k][0]} rune">${runeStone(k,40)}<small>+${runeLevel(k)}</small></button>`).join('');
  const hero=`<div class="stage" id="stage"><div class="col">${['weapon','armor','belt'].map(slotBox).join('')}</div>${knight()}<div class="col">${['ring','necklace'].map(slotBox).join('')}<button class="item tile" data-a="bag:companion" aria-label="Companion">${window.companionSlotHTML?companionSlotHTML():'<small>companion</small>'}</button></div><div class="socks">${sockets}</div></div>`;
- const rows=[['HP',fmt(s.hp)],['ATK',fmt(s.atk)],['DEF',fmt(s.def)],['CRI',s.crit.toFixed(0)+'%'],['HIT','100%'],['SPD',fmt(s.spd)]];
+ const rows=[['HP',fmt(s.hp)],['ATK',fmt(s.atk)],['DEF',fmt(s.def)],['CRI',s.crit.toFixed(0)+'%'],['HIT',(s.hit||100).toFixed(0)+'%'],['EVA',(s.evade||0).toFixed(0)+'%'],['SPD',fmt(s.spd)]];
  const statCard=card('Stats',`<p class="cp">CP ${Math.floor(power()).toLocaleString('en-US')}</p>`+rows.map(([k,v])=>`<div class="row line"><span>${k}</span><b>${v}</b></div>`).join('')+`<p>${btn('explain','What do these do?')}</p><p>${S.pts} stat points (each +1%)</p>`+Object.keys(S.al).map(k=>btn('al:'+k,k+' '+S.al[k],S.pts>0)).join(' ')+' '+btn('respec','Free respec'));
  return bagCard+hero+statCard+'<div class="card" id="pets">'+old[3]+'<div class="card">'+old[4]};
 function detail(i){const worn=S.inv.find(x=>x.id===S.eq[i.s]),on=worn&&worn.id===i.id,el=ELEM[i.id%5],set=SETS[setOf(i)],g=grindValue(i);
@@ -69,7 +69,7 @@ A.item=id=>{const i=S.inv.find(x=>x.id===+id);if(!i)return;if(!grindMode)return 
 A.bag=k=>{bag=k};A.gmode=()=>{grindMode=!grindMode;picked.clear()};
 A.bgrind=()=>{const l=S.inv.filter(i=>picked.has(i.id)&&S.eq[i.s]!==i.id);if(!l.length)return;const g=l.reduce((a,i)=>({ore:a.ore+grindValue(i).ore,ember:a.ember+grindValue(i).ember}),{ore:0,ember:0});
  confirmBox('Grind '+l.length+' items',`<p>They are destroyed for ${g.ore} ore and ${g.ember} embers.</p>`,'Grind',()=>{remove(l.map(i=>i.id));S.ore+=g.ore;S.ember+=g.ember;picked.clear();toast('+'+g.ore+' ore, +'+g.ember+' embers')})};
-A.explain=()=>modal('<h3>Stat effects</h3><p>HP: damage you can take.</p><p>ATK: damage per hit.</p><p>DEF: reduces damage taken.</p><p>CRI: chance to deal double damage.</p><p>HIT: your attacks never miss.</p><p>SPD: how often you act.</p>'+closeBtn);
+A.explain=()=>modal('<h3>Stat effects</h3><p>HP: damage you can take.</p><p>ATK: damage per hit.</p><p>DEF: reduces damage taken.</p><p>CRI: chance to deal double damage.</p><p>HIT: accuracy vs enemy evasion. EVA: chance enemy attacks miss you. Both grow with SPD.</p><p>SPD: how often you act.</p>'+closeBtn);
 A.runes=()=>{tab='forge';sub='rune'};
 A.pets=()=>setTimeout(()=>{const e=$('pets');if(e)e.scrollIntoView()},0);
 A.tab=(f=>x=>{if(x!=='hero'){grindMode=false;picked.clear()}f(x)})(A.tab);

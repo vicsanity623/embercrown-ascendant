@@ -49,6 +49,7 @@ function stats(){ensure();const k=scale(S.lv),s={hp:200*k,atk:22*k,def:6*k,spd:1
  for(const a of['hp','atk','def','spd'])s[a]*=1+pct[a]/100;
  const rawCrit=s.crit+pct.crit*.5;s.crit=Math.min(80,rawCrit);
  /* crit over the 80% cap is never wasted: overflow converts to ATK */
+ s.hit=90+Math.min(25,s.spd/40);s.evade=Math.min(35,s.spd/12);
  s.critOver=Math.max(0,rawCrit-80);if(s.critOver>0)s.atk*=1+Math.min(50,30*Math.log10(1+s.critOver/10))/100; /* diminishing, capped */
  return s}
 const power=(s=stats())=>s.hp/8+s.atk*2+s.def*2+s.spd+s.crit*5;
@@ -60,8 +61,8 @@ function makeItem(slot,r){const st=STAT[slot],base={atk:8,hp:60,def:3,crit:4,spd
  const i={id:S.nid++,s:slot,r,plus:0,v:CONFIG.randomGear*base*(flat?scale(S.lv):1+S.lv/100)*CONFIG.rarityMult[r]*(.85+Math.random()*.3),sub:['hp','atk','def','spd','crit'][R(5)],sv:(r+1)*(2+R(4))};S.inv.push(i);
  const cur=S.inv.find(x=>x.id===S.eq[slot]);if(!cur||val(i)>val(cur))S.eq[slot]=i.id;return i}
 function roll(min=0){const o=CONFIG.rarityOdds;let x=Math.random()*100,r=0;while(r<4&&x>=o[r]){x-=o[r];r++}return Math.max(min,r)}
-function foe(l,m=1,boss){const k=scale(l)*m*(boss?2:1);return{hp:70*k,atk:10*k,def:2*k,spd:90,crit:5,boss}}
-function fight(foes){const h=stats();let hp=h.hp,n=0,t=0;const ev=[];const hit=(a,d)=>{const c=Math.random()*100<a.crit;return{c,v:Math.max(1,a.atk*a.atk/(a.atk+d.def)*(.9+Math.random()*.2)*(c?2:1))}};
+function foe(l,m=1,boss){const k=scale(l)*m*(boss?2:1);return{hp:70*k,atk:13*k,def:2.6*k,spd:90+Math.min(60,l/6),crit:5+Math.min(25,l/20),hit:88+Math.min(14,l/30),evade:Math.min(30,4+l/22),boss}}
+function fight(foes){const h=stats();let hp=h.hp,n=0,t=0;const ev=[];const hit=(a,d)=>{const miss=Math.max(3,Math.min(45,(d.evade||0)-((a.hit||90)-90)));if(Math.random()*100<miss)return{c:false,miss:true,v:0};const c=Math.random()*100<a.crit;return{c,v:Math.max(1,a.atk*a.atk/(a.atk+d.def)*(.9+Math.random()*.2)*(c?2:1))}};
  for(const f of foes){let fh=f.hp,a=0,b=0;while(fh>0&&hp>0&&t++<150){a+=h.spd;b+=f.spd;while(a>=100&&fh>0){a-=100;const d=hit(h,f);fh-=d.v;ev.push({n,me:1,...d,hp:hp/h.hp,fh:fh/f.hp})}while(b>=100&&fh>0&&hp>0){b-=100;const d=hit(f,h);hp-=d.v;ev.push({n,me:0,...d,hp:hp/h.hp,fh:fh/f.hp})}}if(fh>0||hp<=0)return{win:false,ev,foes};n++}return{win:true,ev,foes}}
 function modal(h){const m=$('modal');if(!m)return;m.innerHTML=`<div class="card">${h}</div>`;m.hidden=false}
 const closeBtn='<p><button class="go" data-a="close">Continue</button></p>';
@@ -112,7 +113,7 @@ const V={
     return `<div class="row line"><span>${RAR[e.r]} to ${RAR[e.r+1]} · ${NAMES[e.s]}</span><button class="synclaim" data-a="synclaim:${i}" data-end="${e.end}" ${left>0?'disabled':''}>${left>0?mmss(Math.ceil(left/1000)):'CLAIM'}</button></div>`}).join(''):'')}
   if(sub==='rune')b=runeView();
   return card('Workshop',wsTabs()+b)},
- arena(){const left=CONFIG.arenaTries-S.q.arena;return bossView()+card('Arena, rank '+Math.max(1,500-S.rank),`<p>${left} challenges left today. Wins climb the ladder.</p>`+['Squire Brann','Huntress Ilse','Warden Oke'].map((n,i)=>btn('duel:'+i,n+' ('+fmt(power()*[.8,.95,1.1][i])+')',left>0)).join(''))+card('Endless tower',`<p>Floor ${S.tower+1}. Rewards grow each floor.</p>`+btn('tower','Climb',true,'go'))},
+ arena(){const left=CONFIG.arenaTries-S.q.arena;return bossView()+card('Arena, rank '+Math.max(1,500-S.rank),`<p>${left} challenges left today. Wins climb the ladder.</p>`+['Squire Brann','Huntress Ilse','Warden Oke'].map((n,i)=>btn('duel:'+i,n+' ('+fmt(power()*[.8,.95,1.1][i])+')',left>0)).join(''))+card('Endless tower',`<p>Floor ${S.tower+1}. Rewards grow each floor. ${S.towerRuns>0?S.towerRuns+' run(s) left on your pass.':'100K gold buys a 3-run pass.'}</p>`+btn('tower',S.towerRuns>0?'Climb':'Buy 3 runs (100K gold)',true,'go'))},
  hero(){const s=stats();return card('Stats',Object.entries(s).map(([k,v])=>`${k.toUpperCase()} ${fmt(v)}`).join(', ')+`<p>${S.pts} points (each +1%)</p>`+Object.keys(S.al).map(k=>btn('al:'+k,k+' '+S.al[k],S.pts>0)).join('')+btn('respec','Free respec'))
   +card('Gear (tap to equip)','<div class="grid">'+[...S.inv].sort((a,b)=>b.r-a.r).map(i=>itemBox(i,btn('equip:'+i.id,S.eq[i.s]===i.id?'Worn':'Equip',S.eq[i.s]!==i.id))).join('')+'</div>')
   +card('Companions',(S.comps&&S.comps.length)?S.comps.map(c=>{const sp=(window.COMP&&COMP[c.sp])||['Companion'];return `<div class="row"><span>${sp[0]} · ${(window.KRAR||[])[c.r]||''} · ${sp[1]||''} +${[8,16,28,45,70,105,150][c.r]}%${S.compEq===c.id?' · EQUIPPED':''}</span></div>`}).join(''):'<p>Summon companions in the paw tab above.</p>')
@@ -132,7 +133,7 @@ const A={
  fight:x=>{if(S.stam<CONFIG.stageCost)return;const n=+x,h=S.hard,r=S.realm,l=stageL(r,n,h),m=h?CONFIG.hardPower:1,k=h?CONFIG.hardReward:1;S.stam-=CONFIG.stageCost;const res=fight([foe(l,m),foe(l,m),foe(l,m,n%2===0)]);let msg='';
   if(res.win){const w={gold:(60+l*4)*scale(l)*k,xp:(40+l*14)*k,ore:(3+R(4))*k};if(n%2===0)w.ember=30*k;gain(w);bump('win');S.done[h][r]=Math.max(S.done[h][r],n);msg=desc(w);if(n%2===0&&Math.random()<.5)msg+='. '+dropRune(l);if(Math.random()<.25){const i=makeItem(SLOTS[R(5)],roll());msg+='. Loot: '+RAR[i.r]+' '+NAMES[i.s]}}show(res,msg)},
  duel:x=>{if(S.q.arena>=CONFIG.arenaTries)return;S.q.arena++;window.__stageLabel='Arena Duel';const s=stats(),m=[.8,.95,1.1][+x]||1,f={hp:s.hp*m,atk:s.atk*m*.8,def:s.def*m,spd:s.spd*m,crit:s.crit},res=fight([f]);const w={ember:8+4*+x,gold:500*scale(S.lv)};if(res.win){gain(w);bump('win');S.rank=Math.min(499,S.rank+5+5*+x)}show(res,desc(w))},
- tower:()=>{const n=S.tower+1;window.__towerFloor=n;window.__stageLabel='Endless Tower · Floor '+n;window.__autoNext=()=>A.tower();
+ tower:()=>{if(!(S.towerRuns>0)){if(S.gold<100000){toast('Endless Tower: 100K gold buys 3 runs');return}S.gold-=100000;S.towerRuns=3;toast('Tower pass: 3 runs')}S.towerRuns--;const n=S.tower+1;window.__towerFloor=n;window.__stageLabel='Endless Tower · Floor '+n;window.__autoNext=S.towerRuns>0?()=>A.tower():null;
   const res=fight([foe(n*3,1.1,n%5===0)]),w={gold:200*n*scale(n),ore:5+n,ember:3,xp:60*n};let extraMsg='';
   if(res.win){S.tower=n;gain(w);bump('win');save();if(n%2===0)extraMsg='. '+dropRune(n*3)}show(res,desc(w)+extraMsg)},
  craft:s=>{const c=craftCost();if(S.ore<CONFIG.craftOre||S.gold<c)return;S.ore-=CONFIG.craftOre;S.gold-=c;bump('craft');beep(440,.2);reveal(makeItem(s,roll()))},
